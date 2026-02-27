@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BBOT LOGIC PRO - V14</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Pyidaungsu:wght@400;700&family=Quicksand:wght@500;700&family=Noto+Serif+Myanmar:wght@400;700&display=swap');
+        
+        :root {
+            --primary: #10b981;
+            --bg-main: #f1f5f9;
+            --card-bg: #ffffff;
+            --border-color: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --app-font: 'Inter', sans-serif;
+            --border-size: 1px;
+        }
+
+        [data-theme="dark"] {
+            --bg-main: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        html { font-size: 16px; transition: font-size 0.3s ease; }
+
+        body { 
+            font-family: var(--app-font); 
+            background-color: var(--bg-main); 
+            color: var(--text-main); 
+            padding-bottom: 90px; 
+            margin: 0;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        /* မြန်မာဖောင့် Default ကို ကြီးထားသည် */
+        .mm-font { font-family: 'Pyidaungsu', sans-serif; font-weight: 700; letter-spacing: 0.5px; font-size: 1.15em; }
+        .en-font { font-weight: 600; }
+
+        /* Divider Theme Support (Black for Light, White for Dark) */
+        .theme-divider { background-color: rgba(0, 0, 0, 0.6); }
+        [data-theme="dark"] .theme-divider { background-color: rgba(255, 255, 255, 0.5); }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .theme-bg { background-color: var(--bg-main); color: var(--text-main); }
+        .theme-card { background-color: var(--card-bg); color: var(--text-main); }
+        .theme-text { color: var(--text-main); }
+        .theme-muted { color: var(--text-muted); }
+
+        .simple-card { 
+            background: var(--card-bg); 
+            border-radius: 1rem; 
+            border: var(--border-size) solid var(--border-color); 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+        }
+        
+        .input-box { 
+            width: 100%; padding: 0.875rem; 
+            background: var(--bg-main); 
+            border: var(--border-size) solid var(--border-color); 
+            color: var(--text-main); border-radius: 0.75rem; 
+            outline: none; transition: 0.2s;
+        }
+        .input-box:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
+
+        .nav-active { color: var(--primary); font-weight: bold; }
+        .nav-active i { transform: translateY(-2px); transition: 0.2s; }
+
+        .stock-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 0.25rem 0.75rem; border-radius: 999px; font-weight: 800; font-size: 0.875rem;
+            background: rgba(16, 185, 129, 0.15); color: var(--primary);
+        }
+        .stock-low { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
+
+        .voucher-input {
+            background: transparent; outline: none; border: var(--border-size) solid var(--border-color);
+            border-radius: 0.375rem; width: 100%; color: var(--text-main);
+        }
+        .voucher-input:focus { border-color: var(--primary); }
+
+        /* Print Media Setup */
+        #printArea { display: none; }
+        @media print {
+            body { background: white !important; padding: 0 !important; margin: 0 !important; }
+            body > *:not(#printArea) { display: none !important; }
+            #printArea { 
+                display: block !important; 
+                position: relative !important; 
+                width: 100%; max-width: 100%;
+                background: white !important; color: black !important; padding: 10px;
+                z-index: 99999;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="printArea"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 theme-card border-b" style="border-color: var(--border-color);">
+        <div class="max-w-4xl mx-auto p-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl md:text-2xl text-emerald-500 font-extrabold tracking-tight">BBOT LOGIC</h1>
+                <p class="text-xs md:text-sm theme-muted font-medium" id="txt-subtitle">Pro Edition V14</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="toggleLang()" class="theme-bg px-3 py-2 rounded-lg text-sm font-bold border hover:opacity-80 transition" style="border-color: var(--border-color);">EN / MM</button>
+                <button onclick="openSettings()" class="theme-bg p-2 rounded-lg border hover:opacity-80 transition" style="border-color: var(--border-color);"><i data-lucide="settings" class="w-5 h-5 md:w-6 md:h-6"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="p-4 max-w-4xl mx-auto space-y-6 md:space-y-8">
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="tab-content active">
+            <!-- Edit Dashboard Layout Button -->
+            <div class="flex justify-end mb-4">
+                <button onclick="enableDashEdit()" id="btnDashEdit" class="text-xs bg-blue-500/10 text-blue-500 px-3 py-2 rounded-lg font-bold border border-blue-500/20 flex items-center gap-1 hover:bg-blue-500/20 transition"><i data-lucide="move" class="w-4 h-4"></i> Edit Layout (နေရာရွှေ့ရန်)</button>
+            </div>
+            
+            <div id="dashboard-container" class="space-y-5 md:space-y-6">
+                <!-- Box 1: Stats -->
+                <div id="dash-finance" class="dash-widget bg-transparent">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                        <div class="simple-card p-4">
+                            <p class="text-[11px] md:text-xs theme-muted font-bold mb-1 t-sales uppercase">Sales</p>
+                            <h2 id="dashSales" class="text-base md:text-xl font-extrabold theme-text">0 Ks</h2>
+                        </div>
+                        <div class="simple-card p-4">
+                            <p class="text-[11px] md:text-xs theme-muted font-bold mb-1 t-capital uppercase">Capital</p>
+                            <h2 id="dashCapital" class="text-base md:text-xl font-extrabold theme-text">0 Ks</h2>
+                        </div>
+                        <div class="simple-card p-4 border-l-4 border-l-blue-500">
+                            <p class="text-[11px] md:text-xs theme-muted font-bold mb-1 t-inv-val uppercase">Inv Value</p>
+                            <h2 id="dashInvValue" class="text-base md:text-xl font-extrabold theme-text">0 Ks</h2>
+                        </div>
+                        <div class="simple-card p-4 border-l-4 border-l-emerald-500">
+                            <p class="text-[11px] md:text-xs text-emerald-500 font-bold mb-1 t-profit uppercase">Profit</p>
+                            <h2 id="dashProfit" class="text-base md:text-xl font-extrabold text-emerald-500">0 Ks</h2>
+                        </div>
+                        <div class="simple-card p-4 border-l-4 border-l-purple-500">
+                            <p class="text-[11px] md:text-xs text-purple-500 font-bold mb-1 t-usage-val uppercase">Use Value</p>
+                            <h2 id="dashUsageVal" class="text-base md:text-xl font-extrabold text-purple-500">0 Ks</h2>
+                        </div>
+                        <div class="simple-card p-4 border-l-4 border-l-indigo-500">
+                            <p class="text-[11px] md:text-xs text-indigo-500 font-bold mb-1 t-stock-qty uppercase">Total Items</p>
+                            <h2 id="dashStockQty" class="text-base md:text-xl font-extrabold text-indigo-500">0</h2>
+                        </div>
+                        <div class="simple-card p-4 border-l-4 border-l-red-500">
+                            <p class="text-[11px] md:text-xs text-red-500 font-bold mb-1 t-cdebt uppercase">Cust Debt</p>
+                            <h2 id="dashDebt" class="text-base md:text-xl font-extrabold text-red-500">0 Ks</h2>
+                        </div>
+                        <div class="simple-card p-4 border-l-4 border-l-orange-500">
+                            <p class="text-[11px] md:text-xs text-orange-500 font-bold mb-1 t-bdebt uppercase">Buy Debt</p>
+                            <h2 id="dashPurchaseDebt" class="text-base md:text-xl font-extrabold text-orange-500">0 Ks</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Box 2: Customer Insights -->
+                <div id="dash-customer" class="dash-widget bg-transparent">
+                    <div class="grid grid-cols-4 gap-2 md:gap-4">
+                        <div class="simple-card p-2 md:p-3 text-center bg-black/5">
+                            <p class="text-[9px] md:text-[11px] theme-muted font-bold uppercase mb-0.5 t-total-cust">Total Cust</p>
+                            <h3 id="dashTotalCust" class="text-sm md:text-lg font-black theme-text">0</h3>
+                        </div>
+                        <div class="simple-card p-2 md:p-3 text-center bg-black/5">
+                            <p class="text-[9px] md:text-[11px] theme-muted font-bold uppercase mb-0.5 t-cash-cust">Cash</p>
+                            <h3 id="dashCashCust" class="text-sm md:text-lg font-black text-emerald-500">0</h3>
+                        </div>
+                        <div class="simple-card p-2 md:p-3 text-center bg-black/5">
+                            <p class="text-[9px] md:text-[11px] theme-muted font-bold uppercase mb-0.5 t-credit-cust">Credit</p>
+                            <h3 id="dashCreditCust" class="text-sm md:text-lg font-black text-orange-500">0</h3>
+                        </div>
+                        <div class="simple-card p-2 md:p-3 text-center bg-black/5">
+                            <p class="text-[9px] md:text-[11px] theme-muted font-bold uppercase mb-0.5 t-debt-cust">Debtors</p>
+                            <h3 id="dashDebtCust" class="text-sm md:text-lg font-black text-rose-500">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Box 3: Chart -->
+                <div id="dash-chart" class="dash-widget bg-transparent">
+                    <div class="simple-card p-4 md:p-6">
+                        <h3 class="text-sm font-bold theme-muted mb-4 uppercase tracking-widest flex items-center gap-2 t-chart"><i data-lucide="area-chart" class="w-4 h-4"></i> Sales Chart</h3>
+                        <div class="overflow-x-auto pb-2" id="chartScrollContainer">
+                            <div id="chartInnerContainer" style="height: 220px; position: relative;">
+                                <canvas id="salesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Box 4: Inventory -->
+                <div id="dash-inventory" class="dash-widget bg-transparent">
+                    <div class="simple-card p-4 md:p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-sm font-bold theme-muted uppercase t-inventory">Inventory</h3>
+                            <input type="text" id="invSearch" oninput="renderAll()" class="input-box !w-32 md:!w-48 !p-2 !text-sm" placeholder="Search...">
+                        </div>
+                        <div id="stockList" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PURCHASE -->
+        <section id="purchase" class="tab-content space-y-5">
+            <div class="simple-card p-4 md:p-5 space-y-3 md:space-y-4">
+                <h2 class="text-emerald-500 text-sm md:text-base font-extrabold t-pentry uppercase tracking-wide">Purchase Entry</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3">
+                    <input type="date" id="pDate" class="input-box !p-2 text-sm font-medium">
+                    <input type="text" id="pItem" class="input-box !p-2 text-sm font-bold" placeholder="Item Name">
+                </div>
+                <div class="grid grid-cols-2 gap-2 md:gap-3">
+                    <input type="number" id="pQty" class="input-box !p-2 text-sm font-bold" placeholder="Buy Qty" oninput="calcPurchaseTotal()">
+                    <input type="number" id="pPrice" class="input-box !p-2 text-sm font-bold" placeholder="Buy Price" oninput="calcPurchaseTotal()">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3">
+                    <input type="number" id="pSellPrice" class="input-box !p-2 text-sm font-extrabold text-blue-500 border-blue-500/30" placeholder="Set Selling Price (ရောင်းဈေးသတ်မှတ်ရန်)">
+                    <select id="pStatus" class="input-box !p-2 text-sm font-bold">
+                        <option value="paid" class="t-paid">CASH (Paid)</option>
+                        <option value="credit" class="t-credit">CREDIT (Debt)</option>
+                    </select>
+                </div>
+                <div class="p-3 theme-bg rounded-lg flex justify-between items-center border" style="border-color: var(--border-color);">
+                    <span class="text-xs md:text-sm font-bold theme-muted">Total:</span>
+                    <span id="pTotalDisplay" class="font-extrabold text-base md:text-lg text-emerald-500">0 Ks</span>
+                </div>
+                <button onclick="savePurchase()" id="pBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 transition-colors p-3 rounded-lg text-white font-extrabold text-sm md:text-base t-save shadow-md">Save Entry</button>
+            </div>
+            <div id="groupedPurchaseList"></div>
+        </section>
+
+        <!-- SALES: CASH -->
+        <section id="sales_cash" class="tab-content">
+            <div id="activeVouchersCash"></div>
+        </section>
+
+        <!-- SALES: CREDIT -->
+        <section id="sales_credit" class="tab-content">
+            <div class="flex gap-2 p-1.5 bg-black/5 rounded-xl border mb-5" style="border-color: var(--border-color);" id="creditFilterContainer"></div>
+            <div id="activeVouchersCredit"></div>
+        </section>
+
+        <!-- USAGE / ADJUSTMENT -->
+        <section id="usage_tab" class="tab-content space-y-5">
+            <button onclick="createUsage()" class="w-full bg-purple-600 hover:bg-purple-500 transition-colors p-3.5 rounded-xl text-white font-extrabold text-sm md:text-base t-new-usage shadow-md">+ Add Record (စာရင်းသစ်ထည့်ရန်)</button>
+            <div id="usageListDisplay"></div>
+        </section>
+
+        <!-- CUSTOMER -->
+        <section id="customers" class="tab-content space-y-5">
+            <div class="simple-card p-4 md:p-5 space-y-3 md:space-y-4">
+                <h2 class="theme-muted text-sm md:text-base font-extrabold t-creg uppercase tracking-wide">Registration</h2>
+                <input type="text" id="cName" class="input-box !p-2 text-sm font-bold" placeholder="Full Name">
+                <div class="grid grid-cols-2 gap-2 md:gap-3">
+                    <input type="text" id="cCode" class="input-box !p-2 text-sm font-medium" placeholder="Code (e.g. C-01)">
+                    <input type="text" id="cPhone" class="input-box !p-2 text-sm font-medium" placeholder="Phone Number">
+                </div>
+                <button onclick="addCustomer()" class="w-full bg-emerald-600 hover:bg-emerald-500 transition-colors p-3 rounded-lg text-white font-extrabold text-sm md:text-base t-register shadow-md">Add Customer</button>
+            </div>
+            
+            <input type="text" id="custSearch" oninput="renderAll()" class="input-box !p-2 text-sm font-medium" placeholder="Search by Name or Code...">
+            <div id="custListDisplay"></div>
+        </section>
+
+    </main>
+
+    <!-- Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 theme-card border-t z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]" style="border-color: var(--border-color);">
+        <div class="max-w-4xl mx-auto grid grid-cols-6 p-2 md:py-3 pb-safe">
+            <button onclick="switchTab('dashboard')" id="btn-dash" class="p-2 theme-muted nav-active flex flex-col items-center transition"><i data-lucide="layout-dashboard" class="w-5 h-5 md:w-6 md:h-6"></i><span class="text-[9px] md:text-[11px] font-bold mt-1.5 t-dash">DASH</span></button>
+            <button onclick="switchTab('purchase')" id="btn-buy" class="p-2 theme-muted flex flex-col items-center transition"><i data-lucide="arrow-down-to-line" class="w-5 h-5 md:w-6 md:h-6"></i><span class="text-[9px] md:text-[11px] font-bold mt-1.5 t-buy">BUY</span></button>
+            <button onclick="switchTab('sales_cash')" id="btn-cash" class="p-2 theme-muted flex flex-col items-center transition"><i data-lucide="banknote" class="w-5 h-5 md:w-6 md:h-6"></i><span class="text-[9px] md:text-[11px] font-bold mt-1.5 t-cash-tab">CASH</span></button>
+            <button onclick="switchTab('sales_credit')" id="btn-credit" class="p-2 theme-muted flex flex-col items-center transition"><i data-lucide="credit-card" class="w-5 h-5 md:w-6 md:h-6"></i><span class="text-[9px] md:text-[11px] font-bold mt-1.5 t-credit-tab">CREDIT</span></button>
+            <button onclick="switchTab('usage_tab')" id="btn-usage" class="p-2 theme-muted flex flex-col items-center transition"><i data-lucide="clipboard-list" class="w-5 h-5 md:w-6 md:h-6"></i><span class="text-[9px] md:text-[11px] font-bold mt-1.5 t-usage">USE</span></button>
+            <button onclick="switchTab('customers')" id="btn-cust" class="p-2 theme-muted flex flex-col items-center transition"><i data-lucide="users" class="w-5 h-5 md:w-6 md:h-6"></i><span class="text-[9px] md:text-[11px] font-bold mt-1.5 t-cust">CUST</span></button>
+        </div>
+    </nav>
+
+    <!-- Choice Modal -->
+    <div id="choiceModal" style="display: none;" class="fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-5 backdrop-blur-sm">
+        <div class="simple-card p-6 w-full max-w-sm text-center space-y-5 shadow-2xl">
+            <h3 id="choiceCustName" class="text-xl font-extrabold text-emerald-500 mm-font">Name</h3>
+            <p class="text-sm theme-muted font-bold mb-3">Select Payment Type</p>
+            <div class="grid grid-cols-1 gap-3">
+                <button onclick="confirmVoucher('paid')" class="bg-emerald-600 hover:bg-emerald-500 text-white p-3.5 rounded-xl font-bold text-sm transition t-cash shadow-md">CASH (လက်ငင်း)</button>
+                <button onclick="confirmVoucher('credit')" class="bg-rose-600 hover:bg-rose-500 text-white p-3.5 rounded-xl font-bold text-sm transition t-credit-opt shadow-md">CREDIT (အကြွေး)</button>
+                <button onclick="closeModal('choiceModal')" class="mt-2 theme-muted text-sm font-bold hover:opacity-80 transition t-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingModal" style="display: none;" class="fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="simple-card w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 theme-card p-4 flex justify-between items-center border-b" style="border-color: var(--border-color); z-index: 10;">
+                <h3 class="text-sm md:text-base font-extrabold theme-text flex items-center gap-2 t-settings"><i data-lucide="sliders-horizontal" class="w-5 h-5"></i> App Settings</h3>
+                <button onclick="closeModal('settingModal')" class="theme-muted hover:opacity-80"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            
+            <div class="p-5 space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs font-bold theme-text block mb-1">Theme (Color)</label>
+                        <select id="settingTheme" onchange="applyCustomSettings()" class="input-box !p-2 text-xs md:text-sm font-semibold">
+                            <option value="light">Light (နေ့)</option>
+                            <option value="dark">Dark (ည)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold theme-text block mb-1">UI Border</label>
+                        <select id="settingBorder" onchange="applyCustomSettings()" class="input-box !p-2 text-xs md:text-sm font-semibold">
+                            <option value="0px">None</option>
+                            <option value="1px">Thin</option>
+                            <option value="2px">Thick</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Font Size Scaling Feature -->
+                    <div class="col-span-2">
+                        <label class="text-xs font-bold theme-text block mb-1">App Font Size (စာလုံးအရွယ်အစား)</label>
+                        <select id="settingFontSize" onchange="applyCustomSettings()" class="input-box !p-2 text-xs md:text-sm font-semibold">
+                            <option value="12px">Very Small (အရမ်းသေး)</option>
+                            <option value="14px">Small (သေး)</option>
+                            <option value="16px">Normal (ပုံမှန်)</option>
+                            <option value="18px">Large (ကြီး)</option>
+                            <option value="20px">Extra Large (အရမ်းကြီး)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-span-2">
+                        <label class="text-xs font-bold theme-text block mb-1">Font Style</label>
+                        <select id="settingFontFamily" onchange="applyCustomSettings()" class="input-box !p-2 text-xs md:text-sm font-semibold">
+                            <option value="'Inter', sans-serif">Modern</option>
+                            <option value="'Quicksand', sans-serif">Rounded</option>
+                            <option value="'Noto Serif Myanmar', serif">Classic</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-4 border-t" style="border-color: var(--border-color);">
+                    <button onclick="printSummary()" class="w-full bg-blue-500/10 text-blue-600 text-sm font-extrabold p-3 rounded-xl border border-blue-500/30 flex items-center justify-center gap-2 hover:bg-blue-500/20 transition t-print">
+                        <i data-lucide="printer" class="w-5 h-5"></i> Print Report
+                    </button>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="downloadBackup()" class="w-full theme-bg theme-text text-sm font-bold p-3 rounded-lg border flex items-center justify-center gap-2 hover:opacity-80 transition t-backup" style="border-color: var(--border-color);"><i data-lucide="download" class="w-4 h-4"></i> Backup</button>
+                        <label class="w-full theme-bg theme-text text-sm font-bold p-3 rounded-lg border flex items-center justify-center gap-2 hover:opacity-80 transition cursor-pointer" style="border-color: var(--border-color);">
+                            <i data-lucide="upload" class="w-4 h-4"></i> <span class="t-restore">Restore</span>
+                            <input type="file" onchange="handleRestore(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Reset Tools -->
+                <div class="space-y-3 pt-4 border-t" style="border-color: var(--border-color);">
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="clearSpecificData('vouchers')" class="w-full theme-bg text-orange-500 text-sm font-bold p-3 rounded-lg border hover:opacity-80 transition" style="border-color: var(--border-color);">Clear Sales</button>
+                        <button onclick="clearSpecificData('purchases')" class="w-full theme-bg text-orange-500 text-sm font-bold p-3 rounded-lg border hover:opacity-80 transition" style="border-color: var(--border-color);">Clear Buys</button>
+                    </div>
+                    <button onclick="clearAllData()" class="w-full bg-rose-500/10 text-rose-600 text-sm font-extrabold p-3 rounded-lg border border-rose-500/30 hover:bg-rose-500/20 transition t-reset">Factory Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const i18n = {
+            en: { 
+                subtitle: "Intelligent V14 Pro", sales: "Total Sales", capital: "Total Capital", invVal: "Inv Value", profit: "Profit", cdebt: "Cust Debt", bdebt: "Buy Debt", usageVal: "Usage Value", stockQty: "Total Items",
+                inventory: "Inventory List", pentry: "Purchase Entry", paid: "CASH", credit: "CREDIT", save: "Save Entry", creg: "Registration", register: "Add Customer",
+                dash: "DASH", buy: "BUY", cust: "CUST", cash: "CASH", cropt: "CREDIT", cancel: "Cancel", settings: "Settings", 
+                backup: "Backup", restore: "Restore", reset: "Factory Reset", print: "Print Report",
+                cashTab: "CASH", creditTab: "CREDIT", calcTitle: "Interest Calc", calcRate: "Rate (%) e.g. 3", calcBtn: "Calc", calcStart: "Start", calcEnd: "End",
+                tTotalCust: "Total Cust", cashCust: "Cash Cust", creditCust: "Credit Cust", debtCust: "Debtors", sellPrice: "Selling Price", chart: "Daily Sales",
+                usageTab: "USE", newUsage: "+ Add Record", reasonText: "Reason (e.g. Broken, Used)"
+            },
+            my: { 
+                subtitle: "စိုက်ပျိုးရေးစာရင်း V14", sales: "အရောင်း", capital: "အရင်း", invVal: "လက်ကျန်တန်ဖိုး", profit: "အမြတ်", cdebt: "ရရန်ရှိ", bdebt: "ပေးရန်ရှိ", usageVal: "အထွက်တန်ဖိုး", stockQty: "ပစ္စည်းစုစုပေါင်း",
+                inventory: "လက်ကျန်စာရင်း", pentry: "အဝယ်စာရင်း", paid: "လက်ငင်း", credit: "အကြွေး", save: "သိမ်းမည်", creg: "လူစာရင်းသွင်းရန်", register: "ထည့်မည်",
+                dash: "ပင်မ", buy: "အဝယ်", cust: "လူစာရင်း", cash: "လက်ငင်း", cropt: "အကြွေး", cancel: "ပယ်ဖျက်", settings: "စနစ်များ", 
+                backup: "သိမ်းမည်", restore: "ပြန်တင်မည်", reset: "အကုန်ဖျက်မည်", print: "စာရင်းထုတ်မည်",
+                cashTab: "လက်ငင်း", creditTab: "အကြွေး", calcTitle: "အတိုးတွက်ရန်", calcRate: "အတိုးနှုန်း (%) ဥပမာ ၃", calcBtn: "တွက်မည်", calcStart: "စရက်", calcEnd: "ဆပ်ရက်",
+                tTotalCust: "ဝယ်သူစုစုပေါင်း", cashCust: "လက်ငင်းဝယ်သူ", creditCust: "အကြွေးဝယ်သူ", debtCust: "ပေးရန်ကျန်သူ", sellPrice: "ရောင်းဈေးသတ်မှတ်ရန်", chart: "နေ့စဉ်အရောင်း",
+                usageTab: "အထွက်", newUsage: "+ စာရင်းသစ်ထည့်ရန်", reasonText: "အကြောင်းရင်း (ဥပမာ - သုံးစွဲ၊ ပျက်စီး)"
+            }
+        };
+
+        let currentLang = localStorage.getItem('bb_v14_lang') || 'en';
+        
+        let purchases =[]; try { purchases = JSON.parse(localStorage.getItem('bb_v14_p')) ||[]; if(!Array.isArray(purchases)) purchases =[]; } catch(e) {}
+        let customers =[]; try { customers = JSON.parse(localStorage.getItem('bb_v14_c')) ||[]; if(!Array.isArray(customers)) customers =[]; } catch(e) {}
+        let vouchers =[]; try { vouchers = JSON.parse(localStorage.getItem('bb_v14_v')) ||[]; if(!Array.isArray(vouchers)) vouchers =[]; } catch(e) {}
+        let usages =[]; try { usages = JSON.parse(localStorage.getItem('bb_v14_u')) ||[]; if(!Array.isArray(usages)) usages =[]; } catch(e) {}
+        
+        let editPId = null, selectedCustForVoucher = null;
+        let salesChartInstance = null; 
+        
+        // Default changed to 'all' for Credit Tab
+        let currentCreditFilter = 'all'; 
+
+        // Settings (No Lock)
+        let appSettings = { fontSize: '16px', fontFamily: "'Inter', sans-serif", theme: 'light', borderSize: '1px' };
+        try { const saved = JSON.parse(localStorage.getItem('bb_v14_settings')); if (saved) appSettings = { ...appSettings, ...saved }; } catch(e) {}
+
+        // Custom Black Line Divider for Lists
+        const DIVIDER_HTML = `<div class="w-full h-[3px] theme-divider my-6 md:my-8 rounded-full"></div>`;
+
+        function loadCustomSettings() {
+            document.documentElement.setAttribute('data-theme', appSettings.theme);
+            document.documentElement.style.setProperty('--app-font', appSettings.fontFamily);
+            document.documentElement.style.fontSize = appSettings.fontSize;
+            document.documentElement.style.setProperty('--border-size', appSettings.borderSize);
+            
+            document.getElementById('settingFontSize').value = appSettings.fontSize;
+            document.getElementById('settingFontFamily').value = appSettings.fontFamily;
+            document.getElementById('settingTheme').value = appSettings.theme;
+            document.getElementById('settingBorder').value = appSettings.borderSize;
+            renderChart(); 
+        }
+
+        function applyCustomSettings() {
+            appSettings.fontSize = document.getElementById('settingFontSize').value;
+            appSettings.fontFamily = document.getElementById('settingFontFamily').value;
+            appSettings.theme = document.getElementById('settingTheme').value;
+            appSettings.borderSize = document.getElementById('settingBorder').value;
+            localStorage.setItem('bb_v14_settings', JSON.stringify(appSettings));
+            loadCustomSettings();
+        }
+
+        // Dashboard Layout Edit System (Drag & Drop)
+        let dragSrcEl = null;
+        function handleDragStart(e) {
+            dragSrcEl = this;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', this.innerHTML);
+            this.style.opacity = '0.5';
+        }
+        function handleDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; return false; }
+        function handleDrop(e) {
+            e.stopPropagation();
+            if (dragSrcEl !== this) {
+                const container = this.parentNode;
+                const children = Array.from(container.children);
+                const idx1 = children.indexOf(dragSrcEl);
+                const idx2 = children.indexOf(this);
+                if(idx1 < idx2) { this.after(dragSrcEl); } else { this.before(dragSrcEl); }
+                saveDashOrder();
+                renderChart(); // redraw chart to fix canvas issues after moving
+            }
+            return false;
+        }
+        function handleDragEnd(e) { this.style.opacity = '1'; }
+
+        function enableDashEdit() {
+            const container = document.getElementById('dashboard-container');
+            const widgets = container.querySelectorAll('.dash-widget');
+            const btn = document.getElementById('btnDashEdit');
+            
+            if(!container.classList.contains('editing-layout')) {
+                container.classList.add('editing-layout');
+                btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> Save Layout (မှတ်မည်)`;
+                btn.classList.replace('text-blue-500', 'text-emerald-500');
+                btn.classList.replace('bg-blue-500/10', 'bg-emerald-500/10');
+                btn.classList.replace('border-blue-500/20', 'border-emerald-500/20');
+                
+                widgets.forEach(w => {
+                    w.setAttribute('draggable', 'true');
+                    w.classList.add('border-2', 'border-dashed', 'border-blue-500', 'cursor-move', 'p-2', 'rounded-xl');
+                    w.addEventListener('dragstart', handleDragStart);
+                    w.addEventListener('dragover', handleDragOver);
+                    w.addEventListener('drop', handleDrop);
+                    w.addEventListener('dragend', handleDragEnd);
+                });
+            } else {
+                container.classList.remove('editing-layout');
+                btn.innerHTML = `<i data-lucide="move" class="w-4 h-4"></i> Edit Layout (နေရာရွှေ့ရန်)`;
+                btn.classList.replace('text-emerald-500', 'text-blue-500');
+                btn.classList.replace('bg-emerald-500/10', 'bg-blue-500/10');
+                btn.classList.replace('border-emerald-500/20', 'border-blue-500/20');
+                
+                widgets.forEach(w => {
+                    w.removeAttribute('draggable');
+                    w.classList.remove('border-2', 'border-dashed', 'border-blue-500', 'cursor-move', 'p-2', 'rounded-xl');
+                    w.removeEventListener('dragstart', handleDragStart);
+                    w.removeEventListener('dragover', handleDragOver);
+                    w.removeEventListener('drop', handleDrop);
+                    w.removeEventListener('dragend', handleDragEnd);
+                });
+            }
+            lucide.createIcons();
+        }
+
+        function saveDashOrder() {
+            const order = Array.from(document.querySelectorAll('.dash-widget')).map(w => w.id);
+            localStorage.setItem('bb_v14_dash_order', JSON.stringify(order));
+        }
+
+        function loadDashOrder() {
+            const order = JSON.parse(localStorage.getItem('bb_v14_dash_order'));
+            if(order && order.length > 0) {
+                const container = document.getElementById('dashboard-container');
+                order.forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) container.appendChild(el);
+                });
+            }
+        }
+
+        function clearSpecificData(type) {
+            if(confirm(`Are you sure you want to delete all ${type}? This action cannot be undone.`)) {
+                if(type === 'vouchers') { vouchers =[]; localStorage.setItem('bb_v14_v', JSON.stringify(vouchers)); }
+                if(type === 'purchases') { purchases =[]; localStorage.setItem('bb_v14_p', JSON.stringify(purchases)); }
+                renderAll(); closeModal('settingModal'); alert(`${type} cleared successfully.`);
+            }
+        }
+
+        // Factory Reset explicitly requires "RESET"
+        function clearAllData() { 
+            let ans = prompt("WARNING: This will wipe ALL data from your device! Type 'RESET' to confirm:");
+            if(ans === "RESET") {
+                localStorage.clear();
+                alert("All data wiped successfully.");
+                location.reload(); 
+            } else if(ans !== null) {
+                alert("Reset cancelled. Incorrect confirmation word.");
+            }
+        }
+
+        function save() {
+            try {
+                localStorage.setItem('bb_v14_p', JSON.stringify(purchases));
+                localStorage.setItem('bb_v14_c', JSON.stringify(customers));
+                localStorage.setItem('bb_v14_v', JSON.stringify(vouchers));
+                localStorage.setItem('bb_v14_u', JSON.stringify(usages));
+            } catch (e) { alert("Error saving data. Storage might be full."); }
+        }
+
+        function toggleLang() { currentLang = currentLang === 'en' ? 'my' : 'en'; localStorage.setItem('bb_v14_lang', currentLang); updateLangUI(); renderAll(); }
+
+        function updateLangUI() {
+            const l = i18n[currentLang];
+            document.querySelectorAll('.t-sales').forEach(e => e.innerText = l.sales);
+            document.querySelectorAll('.t-capital').forEach(e => e.innerText = l.capital);
+            document.querySelectorAll('.t-inv-val').forEach(e => e.innerText = l.invVal);
+            document.querySelectorAll('.t-profit').forEach(e => e.innerText = l.profit);
+            document.querySelectorAll('.t-cdebt').forEach(e => e.innerText = l.cdebt);
+            document.querySelectorAll('.t-bdebt').forEach(e => e.innerText = l.bdebt);
+            document.querySelectorAll('.t-usage-val').forEach(e => e.innerText = l.usageVal);
+            document.querySelectorAll('.t-stock-qty').forEach(e => e.innerText = l.stockQty);
+            document.querySelectorAll('.t-inventory').forEach(e => e.innerText = l.inventory);
+            document.querySelectorAll('.t-pentry').forEach(e => e.innerText = l.pentry);
+            document.querySelectorAll('.t-paid').forEach(e => e.innerText = l.paid);
+            document.querySelectorAll('.t-credit').forEach(e => e.innerText = l.credit);
+            document.querySelectorAll('.t-save').forEach(e => e.innerText = l.save);
+            document.querySelectorAll('.t-creg').forEach(e => e.innerText = l.creg);
+            document.querySelectorAll('.t-register').forEach(e => e.innerText = l.register);
+            document.querySelectorAll('.t-dash').forEach(e => e.innerText = l.dash);
+            document.querySelectorAll('.t-buy').forEach(e => e.innerText = l.buy);
+            document.querySelectorAll('.t-cust').forEach(e => e.innerText = l.cust);
+            document.querySelectorAll('.t-cash-tab').forEach(e => e.innerText = l.cashTab);
+            document.querySelectorAll('.t-credit-tab').forEach(e => e.innerText = l.creditTab);
+            document.querySelectorAll('.t-cash').forEach(e => e.innerText = l.cash);
+            document.querySelectorAll('.t-credit-opt').forEach(e => e.innerText = l.cropt);
+            document.querySelectorAll('.t-cancel').forEach(e => e.innerText = l.cancel);
+            document.querySelectorAll('.t-chart').forEach(e => e.innerHTML = `<i data-lucide="area-chart" class="w-4 h-4 md:w-5 md:h-5"></i> ${l.chart}`);
+            document.querySelectorAll('.t-settings').forEach(e => e.innerHTML = `<i data-lucide="sliders-horizontal" class="w-5 h-5"></i> App Settings`);
+            document.querySelectorAll('.t-backup').forEach(e => e.innerHTML = `<i data-lucide="download" class="w-4 h-4"></i> ${l.backup}`);
+            document.querySelectorAll('.t-restore').forEach(e => e.innerText = l.restore);
+            document.querySelectorAll('.t-reset').forEach(e => e.innerText = l.reset);
+            document.querySelectorAll('.t-print').forEach(e => e.innerHTML = `<i data-lucide="printer" class="w-5 h-5"></i> ${l.print}`);
+            
+            document.querySelectorAll('.t-total-cust').forEach(e => e.innerText = l.tTotalCust);
+            document.querySelectorAll('.t-cash-cust').forEach(e => e.innerText = l.cashCust);
+            document.querySelectorAll('.t-credit-cust').forEach(e => e.innerText = l.creditCust);
+            document.querySelectorAll('.t-debt-cust').forEach(e => e.innerText = l.debtCust);
+            
+            document.querySelectorAll('.t-usage').forEach(e => e.innerText = l.usageTab);
+            document.querySelectorAll('.t-new-usage').forEach(e => e.innerText = l.newUsage);
+
+            const pSell = document.getElementById('pSellPrice');
+            if(pSell) pSell.placeholder = l.sellPrice;
+
+            if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch(e){} }
+        }
+
+        // Print Design
+        function printSummary() {
+            closeModal('settingModal');
+            const d = new Date().toLocaleDateString();
+            
+            let uniqueItems = new Set();
+            purchases.forEach(p => { if(p.item) uniqueItems.add(p.item); });
+            const itemTypeCount = uniqueItems.size;
+            
+            const printHtml = `
+                <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 800px; margin: 0 auto; color: #000; background: #fff;">
+                    
+                    <div style="text-align: center; border-bottom: 3px solid #10b981; padding-bottom: 15px; margin-bottom: 25px;">
+                        <h1 style="color: #10b981; font-size: 26px; margin: 0; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;">BBOT LOGIC PRO</h1>
+                        <p style="margin: 5px 0 0; font-size: 15px; color: #555;">Business Summary Report</p>
+                        <p style="margin: 5px 0 0; font-size: 14px; color: #444; font-weight: bold;">Date: ${d}</p>
+                    </div>
+                    
+                    <h3 style="font-size: 17px; margin-bottom: 12px; color: #333; border-left: 5px solid #10b981; padding-left: 10px; text-transform: uppercase; letter-spacing: 0.5px;">Financial Overview</h3>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 35px; font-size: 15px;">
+                        <tbody>
+                            <tr><td style="border: 1px solid #ddd; padding: 12px; font-weight: 600; background: #f8fafc; width: 50%;">Total Sales (အရောင်း)</td><td style="border: 1px solid #ddd; padding: 12px; text-align: right; font-weight: bold; font-size: 17px;">${document.getElementById('dashSales').innerText}</td></tr>
+                            <tr><td style="border: 1px solid #ddd; padding: 12px; font-weight: 600; background: #f8fafc;">Capital (အရင်း)</td><td style="border: 1px solid #ddd; padding: 12px; text-align: right;">${document.getElementById('dashCapital').innerText}</td></tr>
+                            <tr><td style="border: 1px solid #ddd; padding: 12px; font-weight: 600; background: #f8fafc;">Total Profit (အမြတ်)</td><td style="border: 1px solid #ddd; padding: 12px; text-align: right; color: #059669; font-weight: bold;">${document.getElementById('dashProfit').innerText}</td></tr>
+                            <tr><td style="border: 1px solid #ddd; padding: 12px; font-weight: 600; background: #f8fafc;">Inventory Value (လက်ကျန်တန်ဖိုး)</td><td style="border: 1px solid #ddd; padding: 12px; text-align: right; color: #2563eb;">${document.getElementById('dashInvValue').innerText}</td></tr>
+                            <tr><td style="border: 1px solid #ddd; padding: 12px; font-weight: 600; background: #f8fafc;">Total Usage Value (အထွက်တန်ဖိုး)</td><td style="border: 1px solid #ddd; padding: 12px; text-align: right; color: #9333ea; font-weight: bold;">${document.getElementById('dashUsageVal').innerText}</td></tr>
+                            <tr><td style="border: 1px solid #ddd; padding: 12px; font-weight: 600; background: #f8fafc;">Customer Debt (ပေးရန်ကျန်ငွေ)</td><td style="border: 1px solid #ddd; padding: 12px; text-align: right; color: #dc2626; font-weight: bold;">${document.getElementById('dashDebt').innerText}</td></tr>
+                            <tr><td style="border: 1px solid #ddd; padding: 12px; font-weight: 600; background: #f8fafc;">Purchase Debt (ပေးရန်ရှိငွေ)</td><td style="border: 1px solid #ddd; padding: 12px; text-align: right; color: #d97706; font-weight: bold;">${document.getElementById('dashPurchaseDebt').innerText}</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="font-size: 17px; margin-bottom: 12px; color: #333; border-left: 5px solid #2563eb; padding-left: 10px; text-transform: uppercase; letter-spacing: 0.5px;">Customer Insights</h3>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 35px;">
+                        <tbody>
+                            <tr><td style="border: 1px solid #ddd; padding: 12px; font-weight: 600; background: #f8fafc; width: 50%;">Total Customers (လူစုစုပေါင်း)</td><td style="border: 1px solid #ddd; padding: 12px; text-align: right; font-weight: bold;">${document.getElementById('dashTotalCust').innerText}</td></tr>
+                            <tr><td style="border: 1px solid #ddd; padding: 12px; font-weight: 600; background: #f8fafc;">Cash Buyers (လက်ငင်းဝယ်သူ)</td><td style="border: 1px solid #ddd; padding: 12px; text-align: right;">${document.getElementById('dashCashCust').innerText}</td></tr>
+                            <tr><td style="border: 1px solid #ddd; padding: 12px; font-weight: 600; background: #f8fafc;">Credit Buyers (အကြွေးဝယ်သူ)</td><td style="border: 1px solid #ddd; padding: 12px; text-align: right;">${document.getElementById('dashCreditCust').innerText}</td></tr>
+                            <tr><td style="border: 1px solid #ddd; padding: 12px; font-weight: 600; background: #f8fafc;">Debtors (အကြွေးကျန်သူ)</td><td style="border: 1px solid #ddd; padding: 12px; text-align: right; color: #dc2626; font-weight: bold;">${document.getElementById('dashDebtCust').innerText}</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="font-size: 17px; margin-bottom: 12px; color: #333; border-left: 5px solid #6366f1; padding-left: 10px; text-transform: uppercase; letter-spacing: 0.5px;">Inventory Info</h3>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 50px;">
+                        <tbody>
+                            <tr><td style="border: 1px solid #ddd; padding: 12px; font-weight: 600; background: #f8fafc; width: 50%;">Total Item Types (အမျိုးအစားပေါင်း)</td><td style="border: 1px solid #ddd; padding: 12px; text-align: right; font-weight: bold;">${itemTypeCount}</td></tr>
+                            <tr><td style="border: 1px solid #ddd; padding: 12px; font-weight: 600; background: #f8fafc;">Total Items Quantity (အရေအတွက်စုစုပေါင်း)</td><td style="border: 1px solid #ddd; padding: 12px; text-align: right; font-weight: bold;">${document.getElementById('dashStockQty').innerText}</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div style="text-align: center; border-top: 1px dashed #ccc; padding-top: 20px;">
+                        <p style="margin: 0; font-size: 12px; color: #888;">System generated report by BBOT Logic Pro V14. No signature required.</p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('printArea').innerHTML = printHtml;
+            setTimeout(() => { window.print(); }, 300);
+        }
+
+        function handleRestore(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.purchases || data.vouchers || data.customers) {
+                        purchases = data.purchases ||[]; customers = data.customers ||[]; vouchers = data.vouchers ||[]; usages = data.usages ||[];
+                        save(); renderAll(); alert("Restore Successful!"); closeModal('settingModal'); window.location.reload();
+                    } else { throw new Error("Invalid Format"); }
+                } catch (err) { alert("Error: Invalid Backup File Format"); }
+            };
+            reader.readAsText(file);
+        }
+
+        function downloadBackup() {
+            const data = JSON.stringify({ purchases, customers, vouchers, usages });
+            const blob = new Blob([data], { type: 'application/json' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); 
+            a.download = `BBOT_V14_BACKUP_${new Date().toISOString().slice(0,10)}.json`; a.click();
+        }
+
+        function switchTab(id) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            if(document.getElementById(id)) document.getElementById(id).classList.add('active');
+            
+            document.querySelectorAll('nav button').forEach(b => { b.classList.remove('nav-active'); b.classList.add('theme-muted'); });
+            const btnMap = { dashboard: 'btn-dash', purchase: 'btn-buy', sales_cash: 'btn-cash', sales_credit: 'btn-credit', usage_tab: 'btn-usage', customers: 'btn-cust' };
+            if(document.getElementById(btnMap[id])) {
+                document.getElementById(btnMap[id]).classList.add('nav-active');
+                document.getElementById(btnMap[id]).classList.remove('theme-muted');
+            }
+            renderAll();
+        }
+
+        function setCreditFilter(type) { currentCreditFilter = type; renderAll(); }
+
+        // EXPLICIT EDIT / DELETE TOOLS FOR EVERY TAB
+        function editCustomer(id) {
+            const c = customers.find(x => x.id === id);
+            if(!c) return;
+            const n = prompt("Edit Customer Name (နာမည်):", c.name); if(n !== null && n.trim() !== "") c.name = n;
+            const code = prompt("Edit Customer Code (ကုဒ်):", c.code); if(code !== null) c.code = code;
+            const p = prompt("Edit Phone Number (ဖုန်းနံပါတ်):", c.phone); if(p !== null) c.phone = p;
+            save(); renderAll();
+        }
+
+        function editVoucherInfo(id) {
+            const v = vouchers.find(x => x.id === id);
+            if(!v) return;
+            let promptText = "Edit status (Type 'paid' for CASH or 'credit' for CREDIT):";
+            let ans = prompt(promptText, v.status || 'paid');
+            if(ans === 'paid' || ans === 'credit') {
+                v.status = ans;
+                save(); renderAll();
+            } else if (ans !== null) {
+                alert("Invalid status! Must be exactly 'paid' or 'credit'.");
+            }
+        }
+
+        function editUsage(id) {
+            const u = usages.find(x => x.id === id);
+            if(!u) return;
+            const r = prompt("Edit Reason (အကြောင်းရင်း):", u.reason || ''); if(r!==null) u.reason = r;
+            const d = prompt("Edit Date (နေ့စွဲ YYYY-MM-DD):", u.date || ''); if(d!==null) u.date = d;
+            save(); renderAll();
+        }
+
+        function savePurchase() {
+            const i = document.getElementById('pItem').value;
+            const q = parseFloat(document.getElementById('pQty').value);
+            const p = parseFloat(document.getElementById('pPrice').value);
+            const s = document.getElementById('pStatus').value;
+            const d = document.getElementById('pDate').value || new Date().toISOString().split('T')[0];
+            const sp = parseFloat(document.getElementById('pSellPrice').value); 
+            
+            if(!i || isNaN(q)) { alert("Please enter Item Name and Quantity."); return; }
+            let finalSp = isNaN(sp) ? p : sp; 
+
+            if (editPId) {
+                const idx = purchases.findIndex(x => x.id === editPId);
+                purchases[idx] = { ...purchases[idx], item: i, qty: q, price: p, sellPrice: finalSp, total: q*(p||0), status: s, date: d };
+                editPId = null; document.getElementById('pBtn').innerText = i18n[currentLang].save;
+            } else {
+                purchases.push({ id: Date.now(), date: d, item: i, qty: q, price: (p||0), sellPrice: finalSp, total: q*(p||0), status: s });
+            }
+            save(); renderAll(); 
+            document.getElementById('pItem').value = ''; document.getElementById('pQty').value = ''; 
+            document.getElementById('pPrice').value = ''; document.getElementById('pSellPrice').value = '';
+        }
+
+        function editP(id) {
+            const p = purchases.find(x => x.id === id);
+            if(!p) return;
+            document.getElementById('pItem').value = p.item; document.getElementById('pQty').value = p.qty;
+            document.getElementById('pPrice').value = p.price; document.getElementById('pDate').value = p.date;
+            document.getElementById('pStatus').value = p.status || 'paid'; 
+            document.getElementById('pSellPrice').value = p.sellPrice || p.price || ''; 
+            editPId = id; document.getElementById('pBtn').innerText = "Update Entry"; switchTab('purchase');
+        }
+
+        function deleteP(id) { 
+            if(confirm('Are you sure you want to delete this purchase entry?')) { purchases = purchases.filter(x => x.id !== id); save(); renderAll(); } 
+        }
+
+        function onItemSelect(vId, rId, val) {
+            const v = vouchers.find(x => x.id === vId);
+            const r = v.rows.find(x => x.id === rId);
+            r.item = val;
+            if (val) {
+                const lastP = purchases.slice().reverse().find(p => p.item === val);
+                if (lastP) { r.price = lastP.sellPrice || lastP.price || 0; }
+            }
+            save(); renderAll();
+        }
+
+        function addRow(vId) {
+            const v = vouchers.find(x => x.id === vId);
+            if(v) { 
+                if(!v.rows) v.rows =[];
+                v.rows.push({ id: Date.now(), date: new Date().toISOString().split('T')[0], item: '', qty: 1, price: 0 }); 
+                save(); renderAll(); 
+            }
+        }
+
+        function updateCell(vId, rId, field, val) {
+            const v = vouchers.find(x => x.id === vId), r = v.rows.find(x => x.id === rId);
+            if(r) { r[field] = val; save(); renderAll(); }
+        }
+
+        function addRepayment(vId) {
+            const v = vouchers.find(x => x.id === vId);
+            if(v) {
+                if(!v.repayments) v.repayments =[];
+                v.repayments.push({ id: Date.now(), date: new Date().toISOString().split('T')[0], amount: 0 });
+                save(); renderAll();
+            }
+        }
+        function updateRepayment(vId, repId, field, val) {
+            const v = vouchers.find(x => x.id === vId);
+            const rep = (v.repayments ||[]).find(x => x.id === repId);
+            if(rep) { rep[field] = val; save(); renderAll(); }
+        }
+        function deleteRepayment(vId, repId) {
+            const v = vouchers.find(x => x.id === vId);
+            if(v && v.repayments) v.repayments = v.repayments.filter(x => x.id !== repId);
+            save(); renderAll();
+        }
+
+        function handleCustomerAction(type, cId) {
+            const cust = customers.find(c => c.id == cId);
+            if(!cust) return;
+            if (type === 'add') { 
+                selectedCustForVoucher = cust; 
+                document.getElementById('choiceCustName').innerText = cust.name; 
+                openModal('choiceModal'); 
+            }
+            else if (type === 'view') {
+                const v = vouchers.find(x => x.customer && x.customer.id == cId);
+                if(v) {
+                    switchTab(v.status === 'credit' ? 'sales_credit' : 'sales_cash');
+                    setTimeout(() => {
+                        const el = document.getElementById(`v-cust-${v.id}`);
+                        if(el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.boxShadow = '0 0 15px rgba(16, 185, 129, 0.8)'; setTimeout(() => el.style.boxShadow = '0 4px 6px rgba(0,0,0,0.05)', 2000); }
+                    }, 200);
+                } else { alert("No vouchers found for this customer."); }
+            } else if (type === 'delete') { 
+                if(confirm("Delete customer?")) { customers = customers.filter(c => c.id != cId); save(); renderAll(); } 
+            }
+        }
+
+        function confirmVoucher(s) {
+            vouchers.push({ id: Date.now(), customer: selectedCustForVoucher, status: s, rows:[{ id: Date.now()+1, date: new Date().toISOString().split('T')[0], item: '', qty: 1, price: 0 }] });
+            save(); closeModal('choiceModal'); switchTab(s === 'paid' ? 'sales_cash' : 'sales_credit');
+        }
+
+        function createUsage() {
+            usages.push({ id: Date.now(), date: new Date().toISOString().split('T')[0], reason: '', rows:[{ id: Date.now()+1, item: '', qty: 1 }] });
+            save(); renderAll();
+        }
+        function updateUsage(uId, field, val) {
+            const u = usages.find(x => x.id === uId);
+            if(u) { u[field] = val; save(); renderAll(); }
+        }
+        function updateUsageRow(uId, rId, field, val) {
+            const u = usages.find(x => x.id === uId);
+            const r = (u.rows ||[]).find(x => x.id === rId);
+            if(r) { r[field] = val; save(); renderAll(); }
+        }
+        function addUsageRow(uId) {
+            const u = usages.find(x => x.id === uId);
+            if(u) { 
+                if(!u.rows) u.rows =[];
+                u.rows.push({ id: Date.now(), item: '', qty: 1 }); 
+                save(); renderAll(); 
+            }
+        }
+        function generateUsageHTML(u, pItems) {
+            const reasonHolder = i18n[currentLang].reasonText || 'Reason (e.g. Broken)';
+            return `
+                <div class="simple-card overflow-hidden transition-all duration-300 border-2 border-purple-500/40 shadow-lg">
+                    <div class="theme-bg p-3 flex justify-between items-center border-b" style="border-color: var(--border-color);">
+                        <div class="flex-1 mr-3">
+                            <input type="text" value="${u.reason || ''}" onchange="updateUsage(${u.id}, 'reason', this.value)" placeholder="${reasonHolder}" class="voucher-input text-sm md:text-base font-bold p-1.5 w-full mb-2">
+                            <input type="date" value="${u.date}" onchange="updateUsage(${u.id}, 'date', this.value)" class="voucher-input text-xs font-bold p-1 w-32 md:w-40">
+                        </div>
+                        <div class="flex gap-1 md:gap-2">
+                            <button onclick="editUsage(${u.id})" class="text-blue-500 hover:opacity-70 p-1.5 md:p-2"><i data-lucide="edit" class="w-5 h-5"></i></button>
+                            <button onclick="if(confirm('Delete this record?')){usages=usages.filter(x=>x.id!==${u.id});save();renderAll();}" class="theme-muted hover:text-rose-500 p-1.5 md:p-2"><i data-lucide="trash-2" class="w-5 h-5"></i></button>
+                        </div>
+                    </div>
+                    <div class="p-2 md:p-4 overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[250px]">
+                            <thead>
+                                <tr class="border-b border-dashed text-[11px] md:text-xs theme-muted uppercase" style="border-color: var(--border-color);">
+                                    <th class="p-1">Item</th>
+                                    <th class="p-1 w-20 text-center">Qty</th>
+                                    <th class="p-1 w-6"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(u.rows||[]).map(r => `
+                                <tr>
+                                    <td class="p-1">
+                                        <select onchange="updateUsageRow(${u.id}, ${r.id}, 'item', this.value)" class="voucher-input text-[12px] md:text-sm font-bold px-1 py-1.5 md:py-2">
+                                            <option value="">Select Item</option>
+                                            ${pItems.map(n => `<option value="${n}" ${r.item==n?'selected':''}>${n}</option>`).join('')}
+                                        </select>
+                                    </td>
+                                    <td class="p-1"><input type="number" value="${r.qty}" onchange="updateUsageRow(${u.id}, ${r.id}, 'qty', parseFloat(this.value)||0)" class="voucher-input text-center text-[12px] md:text-sm font-extrabold text-purple-500 px-1 py-1.5 md:py-2"></td>
+                                    <td class="p-1 text-center"><button onclick="usages.find(x=>x.id===${u.id}).rows=usages.find(x=>x.id===${u.id}).rows.filter(row=>row.id!==${r.id});save();renderAll();" class="text-rose-500 opacity-60 hover:opacity-100 p-1"><i data-lucide="minus-circle" class="w-4 h-4"></i></button></td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                        <button onclick="addUsageRow(${u.id})" class="text-[11px] md:text-xs font-bold text-purple-500 mt-2 px-1 hover:underline">+ Add Item</button>
+                    </div>
+                </div>`;
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function openSettings() { openModal('settingModal'); }
+        function calcPurchaseTotal() { document.getElementById('pTotalDisplay').innerText = ((parseFloat(document.getElementById('pQty').value) || 0) * (parseFloat(document.getElementById('pPrice').value) || 0)).toLocaleString() + " Ks"; }
+        
+        function toggleCalc(id) { const el = document.getElementById(`calc-${id}`); el.classList.toggle('hidden'); }
+
+        function doCalc(id, principal) {
+            const start = new Date(document.getElementById(`calc-start-${id}`).value);
+            const end = new Date(document.getElementById(`calc-end-${id}`).value);
+            const rate = parseFloat(document.getElementById(`calc-rate-${id}`).value) || 0;
+            if(end < start) { alert("End date must be after start date."); return; }
+            const diffTime = Math.abs(end - start);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const months = diffDays / 30; 
+            const interest = principal * (rate / 100) * months;
+            const total = principal + interest;
+
+            document.getElementById(`calc-result-${id}`).innerHTML = `
+                <p class="theme-text text-xs md:text-sm mb-1">Days Passed: <span class="font-bold">${diffDays} Days</span></p>
+                <p class="text-orange-500 text-xs md:text-sm mb-1">Interest: <span class="font-bold">${Math.round(interest).toLocaleString()} Ks</span></p>
+                <div class="border-t border-dashed mt-2 pt-2" style="border-color: var(--border-color);">
+                    <p class="text-emerald-500 text-sm md:text-base font-black">Total to Pay: ${Math.round(total).toLocaleString()} Ks</p>
+                </div>
+            `;
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('salesChart');
+            if(!ctx) return;
+            if (typeof Chart === 'undefined') { ctx.parentElement.innerHTML = `<p class="text-xs md:text-sm text-center theme-muted mt-8 font-bold">Chart unavailable (Check Internet)</p>`; return; }
+            const dailyData = {};
+            vouchers.forEach(v => { (v.rows ||[]).forEach(r => { const day = r.date || new Date().toISOString().split('T')[0]; if(!dailyData[day]) dailyData[day] = 0; dailyData[day] += ((r.qty || 0) * (r.price || 0)); }); });
+            const labels = Object.keys(dailyData).sort();
+            const data = labels.map(l => dailyData[l]);
+            if(labels.length === 0) { labels.push(new Date().toISOString().split('T')[0]); data.push(0); }
+
+            const chartInner = document.getElementById('chartInnerContainer');
+            const scrollContainer = document.getElementById('chartScrollContainer');
+            if (chartInner && scrollContainer) { const minWidth = Math.max(labels.length * 60, scrollContainer.clientWidth || 300); chartInner.style.minWidth = minWidth + 'px'; }
+
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            const tickColor = isLight ? '#64748b' : '#94a3b8';
+            const gridColor = isLight ? '#cbd5e1' : '#334155';
+            const bgColor = isLight ? 'rgba(16, 185, 129, 0.3)' : 'rgba(16, 185, 129, 0.2)';
+
+            try {
+                if(salesChartInstance) salesChartInstance.destroy();
+                salesChartInstance = new Chart(ctx, {
+                    type: 'line', data: { labels: labels, datasets:[{ label: 'Sales (Ks)', data: data, borderColor: '#10b981', backgroundColor: bgColor, tension: 0.3, fill: true, borderWidth: 3, pointBackgroundColor: '#10b981', pointRadius: 4 }] },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: tickColor, font: { weight: 'bold', size: 10 } }, grid: { color: gridColor } }, y: { ticks: { color: tickColor, font: { weight: 'bold' } }, grid: { color: gridColor }, beginAtZero: true } }, plugins: { legend: { display: false } } }
+                });
+                if(scrollContainer) { setTimeout(() => { scrollContainer.scrollLeft = scrollContainer.scrollWidth; }, 100); }
+            } catch (e) {}
+        }
+
+        function generateVoucherHTML(v, pItems, isCredit = false) {
+            if(!v.rows) v.rows =[];
+            if(!v.customer) v.customer = { name: "Unknown", code: "-" };
+            const totalPrincipal = v.rows.reduce((s, row) => s + ((row.qty||0) * (row.price||0)), 0);
+            const totalPaid = (v.repayments ||[]).reduce((s, x) => s + (x.amount||0), 0);
+            const remaining = totalPrincipal - totalPaid;
+
+            let paidBadgeHtml = '';
+            if (isCredit && remaining <= 0) { paidBadgeHtml = ` <span class="text-emerald-500 font-black ml-2 text-xs">/ PAID</span>`; }
+
+            const calcUI = isCredit ? `
+                <div class="p-3 md:p-4 theme-bg border-t hidden" id="calc-${v.id}" style="border-color: var(--border-color);">
+                    <h4 class="text-xs md:text-sm font-extrabold theme-text mb-2 flex items-center gap-2"><i data-lucide="calculator" class="w-4 h-4 md:w-5 md:h-5"></i> ${i18n[currentLang].calcTitle}</h4>
+                    <div class="grid grid-cols-2 gap-2 md:gap-4 mb-2">
+                        <div><label class="text-[10px] md:text-xs uppercase font-bold theme-muted">${i18n[currentLang].calcStart}</label><input type="date" id="calc-start-${v.id}" class="voucher-input p-1.5 md:p-2 text-xs md:text-sm" value="${v.rows[0]?.date || new Date().toISOString().split('T')[0]}"></div>
+                        <div><label class="text-[10px] md:text-xs uppercase font-bold theme-muted">${i18n[currentLang].calcEnd}</label><input type="date" id="calc-end-${v.id}" class="voucher-input p-1.5 md:p-2 text-xs md:text-sm" value="${new Date().toISOString().split('T')[0]}"></div>
+                    </div>
+                    <div class="flex gap-2 mb-1">
+                        <input type="number" id="calc-rate-${v.id}" class="voucher-input p-1.5 md:p-2 text-xs md:text-sm" placeholder="${i18n[currentLang].calcRate}">
+                        <button onclick="doCalc(${v.id}, ${totalPrincipal})" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-bold">${i18n[currentLang].calcBtn}</button>
+                    </div>
+                    <div id="calc-result-${v.id}" class="mt-2 text-xs md:text-sm"></div>
+                </div>
+            ` : '';
+
+            return `
+                <div id="v-cust-${v.id}" class="simple-card overflow-hidden transition-all duration-300 border-2 ${isCredit && remaining <= 0 ? 'border-emerald-500' : 'border-emerald-500/40'} shadow-lg">
+                    <div class="theme-bg p-3 md:p-4 flex justify-between items-center border-b" style="border-color: var(--border-color);">
+                        <div>
+                            <h3 class="${currentLang==='my'?'mm-font':'font-extrabold'} text-base md:text-lg theme-text">${v.customer.name}${paidBadgeHtml}</h3>
+                            <p class="text-xs md:text-sm theme-muted font-bold mt-0.5">${v.customer.code} &bull; <span class="${isCredit?'text-rose-500':'text-emerald-500'} uppercase">${v.status || 'paid'}</span></p>
+                        </div>
+                        <div class="flex gap-1 md:gap-2">
+                            ${isCredit ? `<button onclick="toggleCalc(${v.id})" class="text-emerald-500 hover:opacity-70 p-1.5 md:p-2"><i data-lucide="calculator" class="w-5 h-5"></i></button>` : ''}
+                            <button onclick="editVoucherInfo(${v.id})" class="text-blue-500 hover:opacity-70 p-1.5 md:p-2"><i data-lucide="edit" class="w-5 h-5"></i></button>
+                            <button onclick="if(confirm('Delete entire voucher?')){vouchers=vouchers.filter(x=>x.id!==${v.id});save();renderAll();}" class="theme-muted hover:text-rose-500 p-1.5 md:p-2"><i data-lucide="trash-2" class="w-5 h-5"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="p-2 md:p-4 overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[350px]">
+                            <thead>
+                                <tr class="border-b border-dashed text-[11px] md:text-xs theme-muted uppercase" style="border-color: var(--border-color);">
+                                    <th class="p-1 w-24 md:w-32">Date</th>
+                                    <th class="p-1">Item</th>
+                                    <th class="p-1 w-16 md:w-20 text-center">Qty</th>
+                                    <th class="p-1 w-24 md:w-32 text-right">Price</th>
+                                    <th class="p-1 w-6"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${v.rows.map(r => `
+                                <tr>
+                                    <td class="p-1"><input type="date" value="${r.date}" onchange="updateCell(${v.id}, ${r.id}, 'date', this.value)" class="voucher-input text-[11px] md:text-sm px-1 py-1.5 md:py-2"></td>
+                                    <td class="p-1">
+                                        <select onchange="onItemSelect(${v.id}, ${r.id}, this.value)" class="voucher-input text-[12px] md:text-sm font-bold px-1 py-1.5 md:py-2">
+                                            <option value="">Select Item</option>
+                                            ${pItems.map(n => `<option value="${n}" ${r.item==n?'selected':''}>${n}</option>`).join('')}
+                                        </select>
+                                    </td>
+                                    <td class="p-1"><input type="number" value="${r.qty}" onchange="updateCell(${v.id}, ${r.id}, 'qty', parseFloat(this.value)||0)" class="voucher-input text-center text-[12px] md:text-sm font-extrabold text-emerald-500 px-1 py-1.5 md:py-2"></td>
+                                    <td class="p-1"><input type="number" value="${r.price}" onchange="updateCell(${v.id}, ${r.id}, 'price', parseFloat(this.value)||0)" class="voucher-input text-right text-[12px] md:text-sm font-extrabold theme-text px-1 py-1.5 md:py-2"></td>
+                                    <td class="p-1 text-center"><button onclick="vouchers.find(x=>x.id===${v.id}).rows=vouchers.find(x=>x.id===${v.id}).rows.filter(row=>row.id!==${r.id});save();renderAll();" class="text-rose-500 opacity-60 hover:opacity-100 p-1 md:p-2"><i data-lucide="minus-circle" class="w-4 h-4 md:w-5 md:h-5"></i></button></td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                        <button onclick="addRow(${v.id})" class="text-[11px] md:text-xs font-bold text-emerald-500 mt-2 px-1 hover:underline">+ New Row</button>
+                    </div>
+
+                    ${isCredit ? `
+                    <div class="bg-black/5 p-2.5 md:p-4 border-t border-dashed" style="border-color: var(--border-color);">
+                        <div class="flex justify-between items-center mb-1">
+                            <h4 class="text-[11px] md:text-sm font-bold theme-text uppercase">Repayments</h4>
+                        </div>
+                        <table class="w-full text-left border-collapse mb-1 text-[12px] md:text-sm">
+                            <tbody>
+                                ${(v.repayments ||[]).map(rep => `
+                                    <tr>
+                                        <td class="p-1 w-24 md:w-32"><input type="date" value="${rep.date}" onchange="updateRepayment(${v.id}, ${rep.id}, 'date', this.value)" class="voucher-input px-1 py-1 md:py-2 text-[11px] md:text-sm"></td>
+                                        <td class="p-1 text-right"><input type="number" value="${rep.amount}" onchange="updateRepayment(${v.id}, ${rep.id}, 'amount', parseFloat(this.value)||0)" class="voucher-input text-right text-emerald-500 font-bold px-1 py-1 md:py-2" placeholder="Amount Paid"></td>
+                                        <td class="p-1 w-8 md:w-10 text-center"><button onclick="deleteRepayment(${v.id}, ${rep.id})" class="text-rose-500 opacity-60 hover:opacity-100 p-1 md:p-2"><i data-lucide="x" class="w-4 h-4 md:w-5 md:h-5"></i></button></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                        <button onclick="addRepayment(${v.id})" class="text-[11px] md:text-xs font-bold text-blue-500 hover:underline px-1">+ Add Payment</button>
+                    </div>
+                    ` : ''}
+
+                    <div class="p-3 md:p-4 flex justify-between items-center bg-black/10 border-t" style="border-color: var(--border-color);">
+                        ${isCredit ? `
+                            <div class="text-[11px] md:text-sm theme-muted font-bold">Total: ${totalPrincipal.toLocaleString()} <br> Paid: ${totalPaid.toLocaleString()}</div>
+                            <div class="text-sm md:text-lg font-black ${remaining <= 0 ? 'text-emerald-500' : 'text-rose-500'} text-right">Bal: ${remaining.toLocaleString()} Ks</div>
+                        ` : `
+                            <div class="text-[11px] md:text-sm theme-muted font-bold">Total Voucher Value</div>
+                            <div class="text-sm md:text-lg font-black text-emerald-500">${totalPrincipal.toLocaleString()} Ks</div>
+                        `}
+                    </div>
+                    ${calcUI}
+                </div>`;
+        }
+
+        function renderAll() {
+            const inv = {};
+            purchases.forEach(p => { 
+                if(!inv[p.item]) inv[p.item] = { stock: 0, costTotal: 0, bQty: 0 }; 
+                inv[p.item].stock += (p.qty||0); 
+                inv[p.item].costTotal += (p.total||0); 
+                inv[p.item].bQty += (p.qty||0); 
+            });
+            
+            let tS = 0, tP = 0, tD = 0, tIV = 0, tPD = 0, tUV = 0;
+            let allCusts = new Set(); let cashCusts = new Set(); let creditCusts = new Set(); let debtors = new Set();
+
+            vouchers.forEach(v => {
+                const vt = (v.rows ||[]).reduce((s, r) => s + ((r.qty||0) * (r.price||0)), 0);
+                const totalPaid = (v.repayments ||[]).reduce((s, rep) => s + (rep.amount||0), 0);
+                tS += vt; 
+                
+                if(v.customer && v.customer.id) {
+                    allCusts.add(v.customer.id);
+                    if (v.status === 'paid' || !v.status) cashCusts.add(v.customer.id);
+                    if(v.status === 'credit') { creditCusts.add(v.customer.id); const remaining = vt - totalPaid; tD += remaining; if(remaining > 0) debtors.add(v.customer.id); }
+                }
+
+                (v.rows ||[]).forEach(r => { 
+                    const avg = inv[r.item] ? inv[r.item].costTotal / (inv[r.item].bQty||1) : 0; 
+                    tP += ((r.price||0) - avg) * (r.qty||0); 
+                    if(inv[r.item]) inv[r.item].stock -= (r.qty||0); 
+                });
+            });
+
+            usages.forEach(u => { 
+                (u.rows ||[]).forEach(r => { 
+                    const avg = inv[r.item] ? inv[r.item].costTotal / (inv[r.item].bQty||1) : 0;
+                    tUV += (r.qty || 0) * avg;
+                    if(inv[r.item]) inv[r.item].stock -= (r.qty || 0); 
+                }); 
+            });
+
+            purchases.forEach(p => { if(p.status === 'credit') tPD += (p.total||0); });
+            Object.keys(inv).forEach(n => { tIV += (inv[n].stock * (inv[n].costTotal / (inv[n].bQty || 1))); });
+            const tQty = Object.values(inv).reduce((sum, item) => sum + item.stock, 0);
+
+            if(document.getElementById('dashSales')) {
+                document.getElementById('dashSales').innerText = tS.toLocaleString() + " Ks";
+                document.getElementById('dashCapital').innerText = purchases.reduce((s,x)=>s+(x.total||0),0).toLocaleString() + " Ks";
+                document.getElementById('dashInvValue').innerText = Math.round(tIV).toLocaleString() + " Ks";
+                document.getElementById('dashUsageVal').innerText = Math.round(tUV).toLocaleString() + " Ks";
+                document.getElementById('dashProfit').innerText = Math.round(tP).toLocaleString() + " Ks";
+                document.getElementById('dashDebt').innerText = tD.toLocaleString() + " Ks";
+                document.getElementById('dashPurchaseDebt').innerText = tPD.toLocaleString() + " Ks";
+                document.getElementById('dashStockQty').innerText = tQty.toLocaleString();
+
+                document.getElementById('dashTotalCust').innerText = allCusts.size;
+                document.getElementById('dashCashCust').innerText = cashCusts.size;
+                document.getElementById('dashCreditCust').innerText = creditCusts.size;
+                document.getElementById('dashDebtCust').innerText = debtors.size;
+            }
+
+            const q = document.getElementById('invSearch')?.value.toLowerCase() || '';
+            const stockList = document.getElementById('stockList');
+            if(stockList) {
+                stockList.innerHTML = Object.keys(inv).filter(n => n.toLowerCase().includes(q)).map(n => `
+                    <div class="simple-card p-3 md:p-4 flex justify-between items-center bg-black/5">
+                        <span class="text-sm md:text-base font-bold theme-text truncate pr-2">${n}</span>
+                        <span class="stock-badge ${inv[n].stock <= 5 ? 'stock-low' : ''}">${inv[n].stock}</span>
+                    </div>`).join('');
+            }
+
+            const gp = purchases.reduce((acc, p) => { const k = `${p.date}_${p.status}`; if (!acc[k]) acc[k] = { items:[], date: p.date, status: p.status, total: 0 }; acc[k].items.push(p); acc[k].total += (p.total||0); return acc; }, {});
+            const gpList = document.getElementById('groupedPurchaseList');
+            if(gpList) {
+                gpList.innerHTML = Object.values(gp).sort((a,b)=>b.date.localeCompare(a.date)).map(g => `
+                    <div class="simple-card p-4 md:p-5 space-y-3">
+                        <div class="flex justify-between items-center pb-2 border-b border-dashed" style="border-color: var(--border-color);">
+                            <span class="text-xs md:text-sm font-extrabold theme-muted">${g.date}</span>
+                            <span class="text-[10px] md:text-xs font-black px-2 py-1 rounded ${g.status==='credit'?'bg-rose-500/10 text-rose-500':'bg-emerald-500/10 text-emerald-500'} uppercase">${g.status || 'paid'}</span>
+                        </div>
+                        ${g.items.map(i => `
+                        <div class="flex justify-between items-center theme-text">
+                            <div>
+                                <p class="font-bold text-sm md:text-base">${i.item} <span class="theme-muted text-[11px] md:text-sm ml-1">(${i.qty} x ${i.price})</span></p>
+                                ${i.sellPrice ? `<p class="text-[10px] md:text-xs text-blue-500 font-bold mt-0.5">Sell Price: ${i.sellPrice}</p>` : ''}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-extrabold text-[0.9em] md:text-lg">${(i.total||0).toLocaleString()}</span>
+                                <div class="flex gap-1">
+                                    <button onclick="editP(${i.id})" class="text-blue-500 hover:opacity-70 p-1 md:p-2"><i data-lucide="edit" class="w-4 h-4 md:w-5 md:h-5"></i></button>
+                                    <button onclick="deleteP(${i.id})" class="text-rose-500 hover:opacity-70 p-1 md:p-2"><i data-lucide="trash-2" class="w-4 h-4 md:w-5 md:h-5"></i></button>
+                                </div>
+                            </div>
+                        </div>`).join('')}
+                        <div class="pt-2 text-right text-sm md:text-base font-black text-emerald-500 border-t border-dashed" style="border-color: var(--border-color);">Total: ${g.total.toLocaleString()}</div>
+                    </div>`).join(DIVIDER_HTML);
+            }
+
+            const pItems = Object.keys(inv);
+            const cashVouchers = vouchers.filter(v => v.status === 'paid' || !v.status).slice().reverse();
+            let creditVouchers = vouchers.filter(v => v.status === 'credit').slice().reverse();
+
+            const cFilterCont = document.getElementById('creditFilterContainer');
+            if(cFilterCont) {
+                cFilterCont.innerHTML = `
+                    <button onclick="setCreditFilter('all')" class="flex-1 py-1.5 md:py-2 text-xs md:text-sm font-bold rounded-md transition border ${currentCreditFilter==='all' ? 'bg-blue-500 text-white border-blue-500' : 'theme-muted border-transparent'}">All</button>
+                    <button onclick="setCreditFilter('unpaid')" class="flex-1 py-1.5 md:py-2 text-xs md:text-sm font-bold rounded-md transition border ${currentCreditFilter==='unpaid' ? 'bg-rose-500 text-white border-rose-500' : 'theme-muted border-transparent'}">Unpaid</button>
+                    <button onclick="setCreditFilter('paid')" class="flex-1 py-1.5 md:py-2 text-xs md:text-sm font-bold rounded-md transition border ${currentCreditFilter==='paid' ? 'bg-emerald-500 text-white border-emerald-500' : 'theme-muted border-transparent'}">Paid</button>
+                `;
+            }
+
+            if (currentCreditFilter === 'unpaid') { creditVouchers = creditVouchers.filter(v => { let total = (v.rows||[]).reduce((s, r) => s + ((r.qty||0) * (r.price||0)), 0); let paid = (v.repayments ||[]).reduce((s, rep) => s + (rep.amount||0), 0); return (total - paid) > 0; }); } 
+            else if (currentCreditFilter === 'paid') { creditVouchers = creditVouchers.filter(v => { let total = (v.rows||[]).reduce((s, r) => s + ((r.qty||0) * (r.price||0)), 0); let paid = (v.repayments ||[]).reduce((s, rep) => s + (rep.amount||0), 0); return (total - paid) <= 0; }); }
+
+            if(document.getElementById('activeVouchersCash')) document.getElementById('activeVouchersCash').innerHTML = cashVouchers.map(v => generateVoucherHTML(v, pItems, false)).join(DIVIDER_HTML) || `<p class="text-center text-sm theme-muted font-bold mt-10">No Records</p>`;
+            if(document.getElementById('activeVouchersCredit')) document.getElementById('activeVouchersCredit').innerHTML = creditVouchers.map(v => generateVoucherHTML(v, pItems, true)).join(DIVIDER_HTML) || `<p class="text-center text-sm theme-muted font-bold mt-10">No Records</p>`;
+
+            if(document.getElementById('usageListDisplay')) {
+                document.getElementById('usageListDisplay').innerHTML = usages.slice().reverse().map(u => generateUsageHTML(u, pItems)).join(DIVIDER_HTML) || `<p class="text-center text-sm theme-muted font-bold mt-10">No Records</p>`;
+            }
+
+            const cQuery = document.getElementById('custSearch')?.value.toLowerCase() || '';
+            const filteredCust = customers.filter(c => c.name.toLowerCase().includes(cQuery) || (c.code||'').toLowerCase().includes(cQuery));
+
+            if(document.getElementById('custListDisplay')) {
+                document.getElementById('custListDisplay').innerHTML = filteredCust.map(c => `
+                    <div class="simple-card p-4 md:p-5 flex justify-between items-center hover:bg-black/5 transition">
+                        <div>
+                            <p class="${currentLang==='my'?'mm-font text-base':'text-sm md:text-base font-extrabold'} theme-text">${c.name}</p>
+                            <p class="text-[11px] md:text-xs theme-muted font-bold mt-1">${c.code || '-'} &bull; ${c.phone || 'No Phone'}</p>
+                        </div>
+                        <div class="flex gap-1.5 md:gap-2">
+                            <button onclick="handleCustomerAction('add', ${c.id})" class="text-emerald-500 bg-emerald-500/10 hover:bg-emerald-500/20 p-2 md:p-2.5 rounded-xl transition"><i data-lucide="plus" class="w-5 h-5 md:w-6 md:h-6"></i></button>
+                            <button onclick="handleCustomerAction('view', ${c.id})" class="text-blue-500 bg-blue-500/10 hover:bg-blue-500/20 p-2 md:p-2.5 rounded-xl transition"><i data-lucide="file-text" class="w-5 h-5 md:w-6 md:h-6"></i></button>
+                            <button onclick="editCustomer(${c.id})" class="text-indigo-500 bg-indigo-500/10 hover:bg-indigo-500/20 p-2 md:p-2.5 rounded-xl transition"><i data-lucide="edit" class="w-5 h-5 md:w-6 md:h-6"></i></button>
+                            <button onclick="handleCustomerAction('delete', ${c.id})" class="text-rose-500 bg-rose-500/10 hover:bg-rose-500/20 p-2 md:p-2.5 rounded-xl transition"><i data-lucide="trash-2" class="w-5 h-5 md:w-6 md:h-6"></i></button>
+                        </div>
+                    </div>`).join(DIVIDER_HTML);
+            }
+                
+            renderChart();
+            if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch(e){} }
+        }
+
+        function addCustomer() { 
+            const n = document.getElementById('cName').value, c = document.getElementById('cCode').value, p = document.getElementById('cPhone').value; 
+            if(!n) return; 
+            customers.push({ id: Date.now(), name: n, code: c, phone: p }); 
+            save(); renderAll(); 
+            document.getElementById('cName').value = ''; document.getElementById('cCode').value = ''; document.getElementById('cPhone').value = ''; 
+        }
+
+        window.onload = () => { 
+            loadCustomSettings();
+            loadDashOrder();
+            if(document.getElementById('pDate')) document.getElementById('pDate').value = new Date().toISOString().split('T')[0]; 
+            updateLangUI(); 
+            renderAll(); 
+        };
+    </script>
+</body>
+</html>
