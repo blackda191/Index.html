@@ -19,9 +19,7 @@
             --text-muted: #64748b;
             --app-font: 'Inter', sans-serif;
             --border-size: 1px;
-        }
-
-        [data-theme="dark"] {
+        }[data-theme="dark"] {
             --bg-main: #0f172a;
             --card-bg: #1e293b;
             --border-color: #334155;
@@ -40,11 +38,9 @@
             transition: background-color 0.3s ease, color 0.3s ease;
         }
         
-        /* မြန်မာဖောင့် Default ကို ကြီးထားသည် */
         .mm-font { font-family: 'Pyidaungsu', sans-serif; font-weight: 700; letter-spacing: 0.5px; font-size: 1.15em; }
         .en-font { font-weight: 600; }
 
-        /* Divider Theme Support (Black for Light, White for Dark) */
         .theme-divider { background-color: rgba(0, 0, 0, 0.6); }
         [data-theme="dark"] .theme-divider { background-color: rgba(255, 255, 255, 0.5); }
 
@@ -93,7 +89,6 @@
         }
         .voucher-input:focus { border-color: var(--primary); }
 
-        /* Print Media Setup */
         #printArea { display: none; }
         @media print {
             body { background: white !important; padding: 0 !important; margin: 0 !important; }
@@ -119,7 +114,12 @@
                 <h1 class="text-xl md:text-2xl text-emerald-500 font-extrabold tracking-tight">BBOT LOGIC</h1>
                 <p class="text-xs md:text-sm theme-muted font-medium" id="txt-subtitle">Pro Edition V14</p>
             </div>
-            <div class="flex gap-2">
+            <div class="flex gap-2 items-center">
+                <!-- Beautiful Circle Toggle UI for Dashboard -->
+                <button onclick="toggleDashboardVisibility()" id="dashToggleBtn" class="w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center transition-all duration-300 shadow-sm border mr-1" style="border-color: var(--border-color);" title="Show/Hide Dashboard">
+                    <i data-lucide="eye" class="w-4 h-4 md:w-5 md:h-5"></i>
+                </button>
+                
                 <button onclick="toggleLang()" class="theme-bg px-3 py-2 rounded-lg text-sm font-bold border hover:opacity-80 transition" style="border-color: var(--border-color);">EN / MM</button>
                 <button onclick="openSettings()" class="theme-bg p-2 rounded-lg border hover:opacity-80 transition" style="border-color: var(--border-color);"><i data-lucide="settings" class="w-5 h-5 md:w-6 md:h-6"></i></button>
             </div>
@@ -130,92 +130,101 @@
 
         <!-- DASHBOARD -->
         <section id="dashboard" class="tab-content active">
-            <!-- Edit Dashboard Layout Button -->
-            <div class="flex justify-end mb-4">
-                <button onclick="enableDashEdit()" id="btnDashEdit" class="text-xs bg-blue-500/10 text-blue-500 px-3 py-2 rounded-lg font-bold border border-blue-500/20 flex items-center gap-1 hover:bg-blue-500/20 transition"><i data-lucide="move" class="w-4 h-4"></i> Edit Layout (နေရာရွှေ့ရန်)</button>
-            </div>
             
-            <div id="dashboard-container" class="space-y-5 md:space-y-6">
-                <!-- Box 1: Stats -->
-                <div id="dash-finance" class="dash-widget bg-transparent">
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-                        <div class="simple-card p-4">
-                            <p class="text-[11px] md:text-xs theme-muted font-bold mb-1 t-sales uppercase">Sales</p>
-                            <h2 id="dashSales" class="text-base md:text-xl font-extrabold theme-text">0 Ks</h2>
-                        </div>
-                        <div class="simple-card p-4">
-                            <p class="text-[11px] md:text-xs theme-muted font-bold mb-1 t-capital uppercase">Capital</p>
-                            <h2 id="dashCapital" class="text-base md:text-xl font-extrabold theme-text">0 Ks</h2>
-                        </div>
-                        <div class="simple-card p-4 border-l-4 border-l-blue-500">
-                            <p class="text-[11px] md:text-xs theme-muted font-bold mb-1 t-inv-val uppercase">Inv Value</p>
-                            <h2 id="dashInvValue" class="text-base md:text-xl font-extrabold theme-text">0 Ks</h2>
-                        </div>
-                        <div class="simple-card p-4 border-l-4 border-l-emerald-500">
-                            <p class="text-[11px] md:text-xs text-emerald-500 font-bold mb-1 t-profit uppercase">Profit</p>
-                            <h2 id="dashProfit" class="text-base md:text-xl font-extrabold text-emerald-500">0 Ks</h2>
-                        </div>
-                        <div class="simple-card p-4 border-l-4 border-l-purple-500">
-                            <p class="text-[11px] md:text-xs text-purple-500 font-bold mb-1 t-usage-val uppercase">Use Value</p>
-                            <h2 id="dashUsageVal" class="text-base md:text-xl font-extrabold text-purple-500">0 Ks</h2>
-                        </div>
-                        <div class="simple-card p-4 border-l-4 border-l-indigo-500">
-                            <p class="text-[11px] md:text-xs text-indigo-500 font-bold mb-1 t-stock-qty uppercase">Total Items</p>
-                            <h2 id="dashStockQty" class="text-base md:text-xl font-extrabold text-indigo-500">0</h2>
-                        </div>
-                        <div class="simple-card p-4 border-l-4 border-l-red-500">
-                            <p class="text-[11px] md:text-xs text-red-500 font-bold mb-1 t-cdebt uppercase">Cust Debt</p>
-                            <h2 id="dashDebt" class="text-base md:text-xl font-extrabold text-red-500">0 Ks</h2>
-                        </div>
-                        <div class="simple-card p-4 border-l-4 border-l-orange-500">
-                            <p class="text-[11px] md:text-xs text-orange-500 font-bold mb-1 t-bdebt uppercase">Buy Debt</p>
-                            <h2 id="dashPurchaseDebt" class="text-base md:text-xl font-extrabold text-orange-500">0 Ks</h2>
-                        </div>
-                    </div>
-                </div>
+            <!-- Hidden Message (Shows when toggle is off) -->
+            <div id="dashboard-hidden-msg" class="hidden flex-col items-center justify-center py-20 text-center">
+                <i data-lucide="eye-off" class="w-12 h-12 theme-muted mb-3 opacity-50"></i>
+                <p class="text-sm font-bold theme-muted t-dash-hidden">Dashboard is hidden. Turn on the switch above to view.</p>
+            </div>
 
-                <!-- Box 2: Customer Insights -->
-                <div id="dash-customer" class="dash-widget bg-transparent">
-                    <div class="grid grid-cols-4 gap-2 md:gap-4">
-                        <div class="simple-card p-2 md:p-3 text-center bg-black/5">
-                            <p class="text-[9px] md:text-[11px] theme-muted font-bold uppercase mb-0.5 t-total-cust">Total Cust</p>
-                            <h3 id="dashTotalCust" class="text-sm md:text-lg font-black theme-text">0</h3>
-                        </div>
-                        <div class="simple-card p-2 md:p-3 text-center bg-black/5">
-                            <p class="text-[9px] md:text-[11px] theme-muted font-bold uppercase mb-0.5 t-cash-cust">Cash</p>
-                            <h3 id="dashCashCust" class="text-sm md:text-lg font-black text-emerald-500">0</h3>
-                        </div>
-                        <div class="simple-card p-2 md:p-3 text-center bg-black/5">
-                            <p class="text-[9px] md:text-[11px] theme-muted font-bold uppercase mb-0.5 t-credit-cust">Credit</p>
-                            <h3 id="dashCreditCust" class="text-sm md:text-lg font-black text-orange-500">0</h3>
-                        </div>
-                        <div class="simple-card p-2 md:p-3 text-center bg-black/5">
-                            <p class="text-[9px] md:text-[11px] theme-muted font-bold uppercase mb-0.5 t-debt-cust">Debtors</p>
-                            <h3 id="dashDebtCust" class="text-sm md:text-lg font-black text-rose-500">0</h3>
-                        </div>
-                    </div>
+            <!-- Dashboard Content -->
+            <div id="dashboard-content-wrapper">
+                <div class="flex justify-end mb-4">
+                    <button onclick="enableDashEdit()" id="btnDashEdit" class="text-xs bg-blue-500/10 text-blue-500 px-3 py-2 rounded-lg font-bold border border-blue-500/20 flex items-center gap-1 hover:bg-blue-500/20 transition"><i data-lucide="move" class="w-4 h-4"></i> Edit Layout (နေရာရွှေ့ရန်)</button>
                 </div>
-
-                <!-- Box 3: Chart -->
-                <div id="dash-chart" class="dash-widget bg-transparent">
-                    <div class="simple-card p-4 md:p-6">
-                        <h3 class="text-sm font-bold theme-muted mb-4 uppercase tracking-widest flex items-center gap-2 t-chart"><i data-lucide="area-chart" class="w-4 h-4"></i> Sales Chart</h3>
-                        <div class="overflow-x-auto pb-2" id="chartScrollContainer">
-                            <div id="chartInnerContainer" style="height: 220px; position: relative;">
-                                <canvas id="salesChart"></canvas>
+                
+                <div id="dashboard-container" class="space-y-5 md:space-y-6">
+                    <!-- Box 1: Stats -->
+                    <div id="dash-finance" class="dash-widget bg-transparent">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                            <div class="simple-card p-4">
+                                <p class="text-[11px] md:text-xs theme-muted font-bold mb-1 t-sales uppercase">Sales</p>
+                                <h2 id="dashSales" class="text-base md:text-xl font-extrabold theme-text">0 Ks</h2>
+                            </div>
+                            <div class="simple-card p-4">
+                                <p class="text-[11px] md:text-xs theme-muted font-bold mb-1 t-capital uppercase">Capital</p>
+                                <h2 id="dashCapital" class="text-base md:text-xl font-extrabold theme-text">0 Ks</h2>
+                            </div>
+                            <div class="simple-card p-4 border-l-4 border-l-blue-500">
+                                <p class="text-[11px] md:text-xs theme-muted font-bold mb-1 t-inv-val uppercase">Inv Value</p>
+                                <h2 id="dashInvValue" class="text-base md:text-xl font-extrabold theme-text">0 Ks</h2>
+                            </div>
+                            <div class="simple-card p-4 border-l-4 border-l-emerald-500">
+                                <p class="text-[11px] md:text-xs text-emerald-500 font-bold mb-1 t-profit uppercase">Profit</p>
+                                <h2 id="dashProfit" class="text-base md:text-xl font-extrabold text-emerald-500">0 Ks</h2>
+                            </div>
+                            <div class="simple-card p-4 border-l-4 border-l-purple-500">
+                                <p class="text-[11px] md:text-xs text-purple-500 font-bold mb-1 t-usage-val uppercase">Use Value</p>
+                                <h2 id="dashUsageVal" class="text-base md:text-xl font-extrabold text-purple-500">0 Ks</h2>
+                            </div>
+                            <div class="simple-card p-4 border-l-4 border-l-indigo-500">
+                                <p class="text-[11px] md:text-xs text-indigo-500 font-bold mb-1 t-stock-qty uppercase">Total Items</p>
+                                <h2 id="dashStockQty" class="text-base md:text-xl font-extrabold text-indigo-500">0</h2>
+                            </div>
+                            <div class="simple-card p-4 border-l-4 border-l-red-500">
+                                <p class="text-[11px] md:text-xs text-red-500 font-bold mb-1 t-cdebt uppercase">Cust Debt</p>
+                                <h2 id="dashDebt" class="text-base md:text-xl font-extrabold text-red-500">0 Ks</h2>
+                            </div>
+                            <div class="simple-card p-4 border-l-4 border-l-orange-500">
+                                <p class="text-[11px] md:text-xs text-orange-500 font-bold mb-1 t-bdebt uppercase">Buy Debt</p>
+                                <h2 id="dashPurchaseDebt" class="text-base md:text-xl font-extrabold text-orange-500">0 Ks</h2>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Box 4: Inventory -->
-                <div id="dash-inventory" class="dash-widget bg-transparent">
-                    <div class="simple-card p-4 md:p-6">
-                        <div class="flex justify-between items-center mb-4">
-                            <h3 class="text-sm font-bold theme-muted uppercase t-inventory">Inventory</h3>
-                            <input type="text" id="invSearch" oninput="renderAll()" class="input-box !w-32 md:!w-48 !p-2 !text-sm" placeholder="Search...">
+                    <!-- Box 2: Customer Insights -->
+                    <div id="dash-customer" class="dash-widget bg-transparent">
+                        <div class="grid grid-cols-4 gap-2 md:gap-4">
+                            <div class="simple-card p-2 md:p-3 text-center bg-black/5">
+                                <p class="text-[9px] md:text-[11px] theme-muted font-bold uppercase mb-0.5 t-total-cust">Total Cust</p>
+                                <h3 id="dashTotalCust" class="text-sm md:text-lg font-black theme-text">0</h3>
+                            </div>
+                            <div class="simple-card p-2 md:p-3 text-center bg-black/5">
+                                <p class="text-[9px] md:text-[11px] theme-muted font-bold uppercase mb-0.5 t-cash-cust">Cash</p>
+                                <h3 id="dashCashCust" class="text-sm md:text-lg font-black text-emerald-500">0</h3>
+                            </div>
+                            <div class="simple-card p-2 md:p-3 text-center bg-black/5">
+                                <p class="text-[9px] md:text-[11px] theme-muted font-bold uppercase mb-0.5 t-credit-cust">Credit</p>
+                                <h3 id="dashCreditCust" class="text-sm md:text-lg font-black text-orange-500">0</h3>
+                            </div>
+                            <div class="simple-card p-2 md:p-3 text-center bg-black/5">
+                                <p class="text-[9px] md:text-[11px] theme-muted font-bold uppercase mb-0.5 t-debt-cust">Debtors</p>
+                                <h3 id="dashDebtCust" class="text-sm md:text-lg font-black text-rose-500">0</h3>
+                            </div>
                         </div>
-                        <div id="stockList" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4"></div>
+                    </div>
+
+                    <!-- Box 3: Chart -->
+                    <div id="dash-chart" class="dash-widget bg-transparent">
+                        <div class="simple-card p-4 md:p-6">
+                            <h3 class="text-sm font-bold theme-muted mb-4 uppercase tracking-widest flex items-center gap-2 t-chart"><i data-lucide="area-chart" class="w-4 h-4"></i> Sales Chart</h3>
+                            <div class="overflow-x-auto pb-2" id="chartScrollContainer">
+                                <div id="chartInnerContainer" style="height: 220px; position: relative;">
+                                    <canvas id="salesChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Box 4: Inventory -->
+                    <div id="dash-inventory" class="dash-widget bg-transparent">
+                        <div class="simple-card p-4 md:p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-sm font-bold theme-muted uppercase t-inventory">Inventory</h3>
+                                <input type="text" id="invSearch" oninput="renderAll()" class="input-box !w-32 md:!w-48 !p-2 !text-sm" placeholder="Search...">
+                            </div>
+                            <div id="stockList" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -335,7 +344,6 @@
                         </select>
                     </div>
                     
-                    <!-- Font Size Scaling Feature -->
                     <div class="col-span-2">
                         <label class="text-xs font-bold theme-text block mb-1">App Font Size (စာလုံးအရွယ်အစား)</label>
                         <select id="settingFontSize" onchange="applyCustomSettings()" class="input-box !p-2 text-xs md:text-sm font-semibold">
@@ -370,13 +378,15 @@
                     </div>
                 </div>
 
-                <!-- Reset Tools -->
                 <div class="space-y-3 pt-4 border-t" style="border-color: var(--border-color);">
                     <div class="grid grid-cols-2 gap-3">
                         <button onclick="clearSpecificData('vouchers')" class="w-full theme-bg text-orange-500 text-sm font-bold p-3 rounded-lg border hover:opacity-80 transition" style="border-color: var(--border-color);">Clear Sales</button>
                         <button onclick="clearSpecificData('purchases')" class="w-full theme-bg text-orange-500 text-sm font-bold p-3 rounded-lg border hover:opacity-80 transition" style="border-color: var(--border-color);">Clear Buys</button>
                     </div>
-                    <button onclick="clearAllData()" class="w-full bg-rose-500/10 text-rose-600 text-sm font-extrabold p-3 rounded-lg border border-rose-500/30 hover:bg-rose-500/20 transition t-reset">Factory Reset</button>
+                    <!-- Reset All App Data Function -->
+                    <button onclick="clearAllData()" class="w-full bg-rose-500/10 text-rose-600 text-sm font-extrabold p-3 rounded-lg border border-rose-500/30 hover:bg-rose-500/20 transition flex items-center justify-center gap-2">
+                        <i data-lucide="alert-triangle" class="w-5 h-5"></i> <span class="t-reset">Reset All App Data</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -388,19 +398,19 @@
                 subtitle: "Intelligent V14 Pro", sales: "Total Sales", capital: "Total Capital", invVal: "Inv Value", profit: "Profit", cdebt: "Cust Debt", bdebt: "Buy Debt", usageVal: "Usage Value", stockQty: "Total Items",
                 inventory: "Inventory List", pentry: "Purchase Entry", paid: "CASH", credit: "CREDIT", save: "Save Entry", creg: "Registration", register: "Add Customer",
                 dash: "DASH", buy: "BUY", cust: "CUST", cash: "CASH", cropt: "CREDIT", cancel: "Cancel", settings: "Settings", 
-                backup: "Backup", restore: "Restore", reset: "Factory Reset", print: "Print Report",
+                backup: "Backup", restore: "Restore", reset: "Reset All App Data", print: "Print Report",
                 cashTab: "CASH", creditTab: "CREDIT", calcTitle: "Interest Calc", calcRate: "Rate (%) e.g. 3", calcBtn: "Calc", calcStart: "Start", calcEnd: "End",
                 tTotalCust: "Total Cust", cashCust: "Cash Cust", creditCust: "Credit Cust", debtCust: "Debtors", sellPrice: "Selling Price", chart: "Daily Sales",
-                usageTab: "USE", newUsage: "+ Add Record", reasonText: "Reason (e.g. Broken, Used)"
+                usageTab: "USE", newUsage: "+ Add Record", reasonText: "Reason (e.g. Broken, Used)", dashHidden: "Dashboard is hidden. Turn on the switch above to view."
             },
             my: { 
                 subtitle: "စိုက်ပျိုးရေးစာရင်း V14", sales: "အရောင်း", capital: "အရင်း", invVal: "လက်ကျန်တန်ဖိုး", profit: "အမြတ်", cdebt: "ရရန်ရှိ", bdebt: "ပေးရန်ရှိ", usageVal: "အထွက်တန်ဖိုး", stockQty: "ပစ္စည်းစုစုပေါင်း",
                 inventory: "လက်ကျန်စာရင်း", pentry: "အဝယ်စာရင်း", paid: "လက်ငင်း", credit: "အကြွေး", save: "သိမ်းမည်", creg: "လူစာရင်းသွင်းရန်", register: "ထည့်မည်",
                 dash: "ပင်မ", buy: "အဝယ်", cust: "လူစာရင်း", cash: "လက်ငင်း", cropt: "အကြွေး", cancel: "ပယ်ဖျက်", settings: "စနစ်များ", 
-                backup: "သိမ်းမည်", restore: "ပြန်တင်မည်", reset: "အကုန်ဖျက်မည်", print: "စာရင်းထုတ်မည်",
+                backup: "သိမ်းမည်", restore: "ပြန်တင်မည်", reset: "အချက်အလက်အားလုံးဖျက်မည်", print: "စာရင်းထုတ်မည်",
                 cashTab: "လက်ငင်း", creditTab: "အကြွေး", calcTitle: "အတိုးတွက်ရန်", calcRate: "အတိုးနှုန်း (%) ဥပမာ ၃", calcBtn: "တွက်မည်", calcStart: "စရက်", calcEnd: "ဆပ်ရက်",
                 tTotalCust: "ဝယ်သူစုစုပေါင်း", cashCust: "လက်ငင်းဝယ်သူ", creditCust: "အကြွေးဝယ်သူ", debtCust: "ပေးရန်ကျန်သူ", sellPrice: "ရောင်းဈေးသတ်မှတ်ရန်", chart: "နေ့စဉ်အရောင်း",
-                usageTab: "အထွက်", newUsage: "+ စာရင်းသစ်ထည့်ရန်", reasonText: "အကြောင်းရင်း (ဥပမာ - သုံးစွဲ၊ ပျက်စီး)"
+                usageTab: "အထွက်", newUsage: "+ စာရင်းသစ်ထည့်ရန်", reasonText: "အကြောင်းရင်း (ဥပမာ - သုံးစွဲ၊ ပျက်စီး)", dashHidden: "ပင်မစာမျက်နှာကို ဖျောက်ထားပါသည်။ အပေါ်ရှိခလုတ်ကို ဖွင့်၍ ကြည့်ပါ။"
             }
         };
 
@@ -413,15 +423,12 @@
         
         let editPId = null, selectedCustForVoucher = null;
         let salesChartInstance = null; 
-        
-        // Default changed to 'all' for Credit Tab
         let currentCreditFilter = 'all'; 
 
-        // Settings (No Lock)
-        let appSettings = { fontSize: '16px', fontFamily: "'Inter', sans-serif", theme: 'light', borderSize: '1px' };
+        // Settings (Lock removed, dashVisible added)
+        let appSettings = { fontSize: '16px', fontFamily: "'Inter', sans-serif", theme: 'light', borderSize: '1px', dashVisible: true };
         try { const saved = JSON.parse(localStorage.getItem('bb_v14_settings')); if (saved) appSettings = { ...appSettings, ...saved }; } catch(e) {}
 
-        // Custom Black Line Divider for Lists
         const DIVIDER_HTML = `<div class="w-full h-[3px] theme-divider my-6 md:my-8 rounded-full"></div>`;
 
         function loadCustomSettings() {
@@ -434,6 +441,8 @@
             document.getElementById('settingFontFamily').value = appSettings.fontFamily;
             document.getElementById('settingTheme').value = appSettings.theme;
             document.getElementById('settingBorder').value = appSettings.borderSize;
+            
+            applyDashboardVisibility();
             renderChart(); 
         }
 
@@ -444,6 +453,39 @@
             appSettings.borderSize = document.getElementById('settingBorder').value;
             localStorage.setItem('bb_v14_settings', JSON.stringify(appSettings));
             loadCustomSettings();
+        }
+
+        // Dashboard Visibility Toggle
+        function toggleDashboardVisibility() {
+            appSettings.dashVisible = !appSettings.dashVisible;
+            localStorage.setItem('bb_v14_settings', JSON.stringify(appSettings));
+            applyDashboardVisibility();
+        }
+
+        function applyDashboardVisibility() {
+            const container = document.getElementById('dashboard-content-wrapper');
+            const msg = document.getElementById('dashboard-hidden-msg');
+            const btn = document.getElementById('dashToggleBtn');
+            
+            if(appSettings.dashVisible) {
+                container.style.display = 'block';
+                if(msg) msg.style.display = 'none';
+                if(btn) {
+                    btn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-500');
+                    btn.classList.remove('theme-bg', 'theme-muted');
+                    btn.innerHTML = `<i data-lucide="eye" class="w-4 h-4 md:w-5 md:h-5"></i>`;
+                }
+                renderChart(); 
+            } else {
+                container.style.display = 'none';
+                if(msg) msg.style.display = 'flex';
+                if(btn) {
+                    btn.classList.remove('bg-emerald-500', 'text-white', 'border-emerald-500');
+                    btn.classList.add('theme-bg', 'theme-muted');
+                    btn.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4 md:w-5 md:h-5"></i>`;
+                }
+            }
+            if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch(e){} }
         }
 
         // Dashboard Layout Edit System (Drag & Drop)
@@ -464,7 +506,7 @@
                 const idx2 = children.indexOf(this);
                 if(idx1 < idx2) { this.after(dragSrcEl); } else { this.before(dragSrcEl); }
                 saveDashOrder();
-                renderChart(); // redraw chart to fix canvas issues after moving
+                renderChart(); 
             }
             return false;
         }
@@ -533,7 +575,6 @@
             }
         }
 
-        // Factory Reset explicitly requires "RESET"
         function clearAllData() { 
             let ans = prompt("WARNING: This will wipe ALL data from your device! Type 'RESET' to confirm:");
             if(ans === "RESET") {
@@ -595,6 +636,7 @@
             
             document.querySelectorAll('.t-usage').forEach(e => e.innerText = l.usageTab);
             document.querySelectorAll('.t-new-usage').forEach(e => e.innerText = l.newUsage);
+            document.querySelectorAll('.t-dash-hidden').forEach(e => e.innerText = l.dashHidden);
 
             const pSell = document.getElementById('pSellPrice');
             if(pSell) pSell.placeholder = l.sellPrice;
@@ -602,7 +644,6 @@
             if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch(e){} }
         }
 
-        // Print Design
         function printSummary() {
             closeModal('settingModal');
             const d = new Date().toLocaleDateString();
@@ -613,7 +654,6 @@
             
             const printHtml = `
                 <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 800px; margin: 0 auto; color: #000; background: #fff;">
-                    
                     <div style="text-align: center; border-bottom: 3px solid #10b981; padding-bottom: 15px; margin-bottom: 25px;">
                         <h1 style="color: #10b981; font-size: 26px; margin: 0; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;">BBOT LOGIC PRO</h1>
                         <p style="margin: 5px 0 0; font-size: 15px; color: #555;">Business Summary Report</p>
@@ -698,7 +738,6 @@
 
         function setCreditFilter(type) { currentCreditFilter = type; renderAll(); }
 
-        // EXPLICIT EDIT / DELETE TOOLS FOR EVERY TAB
         function editCustomer(id) {
             const c = customers.find(x => x.id === id);
             if(!c) return;
